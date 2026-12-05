@@ -1,7 +1,8 @@
 import { invoke } from '@tauri-apps/api/core';
 import type { UnlistenFn } from '@tauri-apps/api/event';
 import { listen } from '@tauri-apps/api/event';
-import type { AppLocale, AppThemeName } from '../../types/appSettings';
+
+import type { AppLocale, AppThemeName } from '@/app/types/appSettings';
 
 /** Rust 解析后的壳层快照（主题 + 语言） */
 export interface ResolvedAppEnv {

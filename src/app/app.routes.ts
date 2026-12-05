@@ -1,7 +1,8 @@
 import type { CanMatchFn, Routes } from '@angular/router';
+
+import { MainPage } from './features/main/main.page';
+import { MonitorPage } from './features/monitor/monitor.page';
 import { getCurrentWindowLabel } from './lib/tauri/window';
-import { MainPage } from './main/main.page';
-import { MonitorPage } from './monitor/monitor.page';
 
 function matchLabel(label: string): CanMatchFn {
   return () => getCurrentWindowLabel() === label;

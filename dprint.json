@@ -5,7 +5,8 @@
   "newLineKind": "lf",
   "typescript": {
     "quoteStyle": "preferSingle",
-    "jsx.quoteStyle": "preferDouble"
+    "module.sortImportDeclarations": "maintain",
+    "module.sortExportDeclarations": "maintain"
   },
   "json": {
     "trailingCommas": "never"
@@ -17,6 +18,7 @@
     "src-tauri/target",
     "dist",
     ".angular",
+    "out-tsc",
     "old"
   ],
   "plugins": [

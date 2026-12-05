@@ -7,7 +7,7 @@
       type="checkbox"
       [ngModel]="settings.monitor.enabled"
       [disabled]="appSettings.saving()"
-      (ngModelChange)="onCheck('enabled', $event)"
+      (ngModelChange)="patch('enabled', $event)"
     />
     {{ 'monitor.enabled' | transloco }}
   </label>
@@ -18,7 +18,7 @@
       type="checkbox"
       [ngModel]="settings.monitor.pinned"
       [disabled]="appSettings.saving()"
-      (ngModelChange)="onCheck('pinned', $event)"
+      (ngModelChange)="patch('pinned', $event)"
     />
     {{ 'monitor.pinned' | transloco }}
   </label>
@@ -29,7 +29,7 @@
       type="checkbox"
       [ngModel]="settings.monitor.showTemperature"
       [disabled]="appSettings.saving()"
-      (ngModelChange)="onCheck('showTemperature', $event)"
+      (ngModelChange)="patch('showTemperature', $event)"
     />
     {{ 'monitor.showTemperature' | transloco }}
   </label>
@@ -40,7 +40,7 @@
     <app-hotkey-preset
       [value]="settings.monitor.visibilityHotkey"
       [disabled]="appSettings.saving()"
-      (valueChange)="onVisibilityHotkeyChange($event)"
+      (valueChange)="patch('visibilityHotkey', $event)"
     />
     <p class="mt-2 text-xs text-(--app-muted)">{{ 'monitor.hotkeyHint' | transloco }}</p>
   </div>

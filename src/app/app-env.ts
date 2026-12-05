@@ -1,6 +1,7 @@
 import { DestroyRef, inject } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { patchState, signalStore, withHooks, withMethods, withState } from '@ngrx/signals';
+
 import { resolveLocale } from './i18n/resolve-locale';
 import { getResolvedAppEnv, onAppEnvChanged, type ResolvedAppEnv } from './lib/tauri/env';
 import {

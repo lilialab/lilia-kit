@@ -1,10 +1,12 @@
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideCpu, LucideMemoryStick } from '@lucide/angular';
-import type { SystemMetrics } from '../lib/tauri/metrics';
-import { getSystemMetrics } from '../lib/tauri/metrics';
-import { onMonitorToggle, setMonitorWindowVisible } from '../lib/tauri/monitor';
-import { loadAppSettings, onAppSettingsChanged } from '../lib/tauri/settings';
+
+import type { SystemMetrics } from '@/app/lib/tauri/metrics';
+import { getSystemMetrics } from '@/app/lib/tauri/metrics';
+import { onMonitorToggle, setMonitorWindowVisible } from '@/app/lib/tauri/monitor';
+import { loadAppSettings, onAppSettingsChanged } from '@/app/lib/tauri/settings';
+
 import { MonitorMetricBar } from './components/monitor-metric-bar';
 import { MonitorNetTemp } from './components/monitor-net-temp';
 

@@ -7,8 +7,9 @@ import {
   withMethods,
   withState,
 } from '@ngrx/signals';
-import { loadAppSettings, onAppSettingsChanged, saveAppSettings } from '../lib/tauri/settings';
-import type { AppSettings } from '../types/appSettings';
+
+import { loadAppSettings, onAppSettingsChanged, saveAppSettings } from '@/app/lib/tauri/settings';
+import type { AppSettings } from '@/app/types/appSettings';
 
 interface SettingsSessionState {
   draft: AppSettings | null;

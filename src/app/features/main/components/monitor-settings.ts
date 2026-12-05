@@ -1,8 +1,10 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { HotkeyPreset } from '../../shared/hotkey-preset';
-import { AppSettingsStore } from '../app-settings.store';
+
+import { AppSettingsStore } from '@/app/features/main/app-settings.store';
+import { HotkeyPreset } from '@/app/shared/hotkey-preset';
+import type { MonitorSettings } from '@/app/types/appSettings';
 
 /** 主窗右侧：监视器工具配置 */
 @Component({
@@ -14,14 +16,7 @@ import { AppSettingsStore } from '../app-settings.store';
 export class MonitorSettingsPanel {
   readonly appSettings = inject(AppSettingsStore);
 
-  onCheck(
-    key: 'enabled' | 'pinned' | 'showTemperature',
-    value: boolean,
-  ): void {
+  patch<K extends keyof MonitorSettings>(key: K, value: MonitorSettings[K]): void {
     this.appSettings.patchTool('monitor', key, value);
-  }
-
-  onVisibilityHotkeyChange(accel: string): void {
-    this.appSettings.patchTool('monitor', 'visibilityHotkey', accel);
   }
 }

@@ -1,7 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { AppEnv } from '../app-env';
+
+import { AppEnv } from '@/app/app-env';
+
 import { formatAccelDisplay, HOTKEY_PRESETS } from './hotkey-format';
 
 /** 通用全局热键预设：下拉选择或「无」；产出 accel，不落盘、不换绑。 */

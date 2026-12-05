@@ -5,6 +5,7 @@ const tseslint = require('typescript-eslint');
 const angular = require('angular-eslint');
 const eslintConfigPrettier = require('eslint-config-prettier');
 const eslintPluginUnicorn = require('eslint-plugin-unicorn').default;
+const simpleImportSort = require('eslint-plugin-simple-import-sort');
 
 module.exports = defineConfig([
   globalIgnores([
@@ -26,8 +27,24 @@ module.exports = defineConfig([
     processor: angular.processInlineTemplates,
     plugins: {
       unicorn: eslintPluginUnicorn,
+      'simple-import-sort': simpleImportSort,
     },
     rules: {
+      /* 外部包 → @/ → 相对路径；组间空行 */
+      'simple-import-sort/imports': [
+        'error',
+        {
+          groups: [
+            ['^\\u0000'],
+            ['^node:'],
+            ['^@?\\w'],
+            ['^@/'],
+            ['^\\.'],
+          ],
+        },
+      ],
+      'simple-import-sort/exports': 'error',
+
       '@angular-eslint/directive-selector': [
         'error',
         { type: 'attribute', prefix: 'app', style: 'camelCase' },

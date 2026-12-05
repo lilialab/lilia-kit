@@ -1,6 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
-import type { SettingsSectionId } from '../types/appSettings';
+
+import type { SettingsSectionId } from '@/app/types/appSettings';
+
 import { AppSettingsStore } from './app-settings.store';
 import { GeneralSettingsPanel } from './components/general-settings';
 import { MonitorSettingsPanel } from './components/monitor-settings';

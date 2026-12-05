@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { metricToneCss, utilizationTone } from '../../utils/metric-tone';
+
+import { metricToneCss, utilizationTone } from '@/app/utils/metric-tone';
 
 @Component({
   selector: 'app-monitor-metric-bar',

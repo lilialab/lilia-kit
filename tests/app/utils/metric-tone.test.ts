@@ -1,10 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import {
-  metricToneCss,
-  temperatureTone,
-  utilizationTone,
-} from '../../../src/app/utils/metric-tone';
+
+import { metricToneCss, temperatureTone, utilizationTone } from '@/app/utils/metric-tone';
 
 describe('utilizationTone', () => {
   it('maps percent bands', () => {

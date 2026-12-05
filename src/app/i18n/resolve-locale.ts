@@ -1,6 +1,6 @@
 /** 语言偏好 → 已解析 locale（纯函数，供 AppEnv 与单测）。 */
 
-import { AppLocale, type LocalePreference } from '../types/appSettings';
+import { AppLocale, type LocalePreference } from '@/app/types/appSettings';
 
 /** 系统标签（如 `zh-CN`）→ 应用语言；非中/英回落英文。 */
 export function localeFromSystemTag(tag: string): AppLocale {

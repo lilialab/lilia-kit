@@ -1,7 +1,8 @@
 import { invoke } from '@tauri-apps/api/core';
 import type { UnlistenFn } from '@tauri-apps/api/event';
 import { listen } from '@tauri-apps/api/event';
-import type { AppSettings } from '../../types/appSettings';
+
+import type { AppSettings } from '@/app/types/appSettings';
 
 /** 读取应用设置；Rust 侧缺字段与默认合并并写回完整文件 */
 export async function loadAppSettings(): Promise<AppSettings> {

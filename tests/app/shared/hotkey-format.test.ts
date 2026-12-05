@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+
 import {
   DEFAULT_MONITOR_VISIBILITY_HOTKEY,
   formatAccelDisplay,
   HOTKEY_PRESETS,
-} from '../../../src/app/shared/hotkey-format';
-import { AppPlatform } from '../../../src/app/types/appSettings';
+} from '@/app/shared/hotkey-format';
+import { AppPlatform } from '@/app/types/appSettings';
 
 describe('HOTKEY_PRESETS', () => {
   it('includes default monitor visibility hotkey', () => {

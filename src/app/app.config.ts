@@ -5,6 +5,7 @@ import {
 } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { provideTransloco } from '@jsverse/transloco';
+
 import { routes } from './app.routes';
 import { resolveLocale } from './i18n/resolve-locale';
 import { TranslocoInlineLoader } from './i18n/transloco-loader';

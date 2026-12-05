@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { LucideArrowDown, LucideArrowUp, LucideNetwork, LucideThermometer } from '@lucide/angular';
-import type { TemperatureMetric } from '../../lib/tauri/metrics';
-import { metricToneCss, temperatureTone } from '../../utils/metric-tone';
+
+import type { TemperatureMetric } from '@/app/lib/tauri/metrics';
+import { metricToneCss, temperatureTone } from '@/app/utils/metric-tone';
 
 const CATEGORY_ICON_SIZE = 14;
 const RATE_ICON_SIZE = 12;

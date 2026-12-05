@@ -1,13 +1,15 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslocoPipe } from '@jsverse/transloco';
+
+import { AppSettingsStore } from '@/app/features/main/app-settings.store';
 import {
   Appearance,
   type AppearancePreference,
+  type GeneralSettings,
   LocalePreference,
   type LocalePreference as LocalePreferenceId,
-} from '../../types/appSettings';
-import { AppSettingsStore } from '../app-settings.store';
+} from '@/app/types/appSettings';
 
 const LOCALE_OPTIONS: {
   value: LocalePreferenceId;
@@ -65,15 +67,7 @@ export class GeneralSettingsPanel {
   readonly localeOptions = LOCALE_OPTIONS;
   readonly appearanceOptions = APPEARANCE_OPTIONS;
 
-  onLaunchAtLoginChange(value: boolean): void {
-    this.appSettings.patchTool('general', 'launchAtLogin', value);
-  }
-
-  onLocaleChange(value: LocalePreferenceId): void {
-    this.appSettings.patchTool('general', 'locale', value);
-  }
-
-  onAppearanceChange(value: AppearancePreference): void {
-    this.appSettings.patchTool('general', 'appearance', value);
+  patch<K extends keyof GeneralSettings>(key: K, value: GeneralSettings[K]): void {
+    this.appSettings.patchTool('general', key, value);
   }
 }

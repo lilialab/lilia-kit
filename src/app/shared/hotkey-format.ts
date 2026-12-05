@@ -1,6 +1,6 @@
 /** 热键 accel 预设与平台可读文案（无 Angular 依赖，供组件与单测共用）。 */
 
-import { AppPlatform } from '../types/appSettings';
+import { AppPlatform } from '@/app/types/appSettings';
 
 /** 监视器显隐等可复用的候选（不含空；空 =「无」） */
 export const HOTKEY_PRESETS = [
