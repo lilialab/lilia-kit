@@ -46,8 +46,6 @@ pub struct MonitorSettings {
     pub enabled: bool,
     /// 是否置顶（开窗时应用；设置页可改）
     pub pinned: bool,
-    /// 是否显示温度
-    pub show_temperature: bool,
     /// 显隐全局快捷键 accel；空字符串 = 未绑定
     pub visibility_hotkey: String,
 }

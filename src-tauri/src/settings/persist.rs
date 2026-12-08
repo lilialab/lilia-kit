@@ -91,7 +91,6 @@ mod tests {
         let partial =
             parse_settings_json(r#"{"monitor":{"pinned":false}}"#).expect("parse");
         assert!(!partial.monitor.pinned);
-        assert!(partial.monitor.show_temperature);
         assert_eq!(partial.monitor.visibility_hotkey, "Control+Alt+M");
     }
 
@@ -99,7 +98,6 @@ mod tests {
     fn empty_monitor_object_keeps_defaults() {
         let partial = parse_settings_json(r#"{"monitor":{}}"#).expect("parse");
         assert!(partial.monitor.pinned);
-        assert!(partial.monitor.show_temperature);
         assert_eq!(partial.monitor.visibility_hotkey, "Control+Alt+M");
     }
 
@@ -123,7 +121,6 @@ mod tests {
         assert!(!defaults.general.launch_at_login);
         assert!(defaults.monitor.enabled);
         assert!(defaults.monitor.pinned);
-        assert!(defaults.monitor.show_temperature);
         assert_eq!(defaults.monitor.visibility_hotkey, "Control+Alt+M");
     }
 

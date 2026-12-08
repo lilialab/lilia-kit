@@ -1,0 +1,25 @@
+<div class="flex h-full items-center justify-center gap-2 px-2.5 py-2">
+  @if (monitor.metrics()) {
+  <svg
+    lucideCpu
+    class="shrink-0 transition-colors duration-200 ease-out"
+    [size]="iconSize"
+    [strokeWidth]="2"
+    [style.color]="cpuColor()"
+  ></svg>
+  <svg
+    lucideMemoryStick
+    class="shrink-0 transition-colors duration-200 ease-out"
+    [size]="iconSize"
+    [strokeWidth]="2"
+    [style.color]="memoryColor()"
+  ></svg>
+  <svg
+    lucideNetwork
+    class="shrink-0 transition-colors duration-200 ease-out"
+    [size]="iconSize"
+    [strokeWidth]="2"
+    [style.color]="netColor()"
+  ></svg>
+  }
+</div>

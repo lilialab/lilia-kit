@@ -40,7 +40,7 @@ Store = 是什么；页面 / 服务 = 做什么。`AppSettingsStore` 由 `MainPa
 
 ## 改完验收
 
-每轮改完业务代码（含样式 / i18n / Rust 命令等），收工前必须：`pnpm format` → `pnpm lint`（失败则修好再结束）→ 若动了纯函数或其测试：同步更新 `tests/` 对应用例并跑对应 `pnpm test …`。依赖系统 WebView 或真实文件系统的路径不强制 E2E。纯问答、只改文档且无代码变动时可不跑。
+每轮改完业务代码（含样式 / i18n / Rust 命令等），收工前必须：`pnpm check`（dprint + ESLint；失败则修好再结束）→ 若动了纯函数或其测试：同步更新 `tests/` 对应用例并跑对应 `pnpm test …`。依赖系统 WebView 或真实文件系统的路径不强制 E2E。纯问答、只改文档且无代码变动时可不跑。
 
 - `pnpm tauri` 走 `scripts/tauri.mjs`：`dev` 时合并 `tauri.dev.conf.json`，与安装版隔离 identifier / 应用数据
 - dprint 插件用 `node_modules` 里的 wasm（见 `dprint.json`）；Windows 上不要改回 `npm:@dprint/...`（路径里的 `:` 会解析失败）

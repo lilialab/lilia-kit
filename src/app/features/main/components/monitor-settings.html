@@ -24,17 +24,6 @@
   </label>
   <p class="mt-2 text-xs text-(--app-muted)">{{ 'monitor.pinnedHint' | transloco }}</p>
 
-  <label class="mt-4 flex items-center gap-2 text-sm">
-    <input
-      type="checkbox"
-      [ngModel]="settings.monitor.showTemperature"
-      [disabled]="appSettings.saving()"
-      (ngModelChange)="patch('showTemperature', $event)"
-    />
-    {{ 'monitor.showTemperature' | transloco }}
-  </label>
-  <p class="mt-2 text-xs text-(--app-muted)">{{ 'monitor.showTemperatureHint' | transloco }}</p>
-
   <div class="mt-4">
     <p class="mb-2 text-sm">{{ 'monitor.hotkey' | transloco }}</p>
     <app-hotkey-preset

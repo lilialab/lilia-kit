@@ -29,8 +29,6 @@
   "monitor.enabledHint": "Show the system resource overlay",
   "monitor.pinned": "Always on top",
   "monitor.pinnedHint": "Keep above other windows",
-  "monitor.showTemperature": "Show temperature",
-  "monitor.showTemperatureHint": "Show peak temperature at the bottom-right",
   "monitor.hotkey": "Show / hide hotkey",
   "monitor.hotkeyHint": "Applies after save; pick another if taken; None disables it",
   "hotkey.none": "None",

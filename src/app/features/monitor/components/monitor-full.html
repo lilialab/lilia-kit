@@ -1,0 +1,25 @@
+@if (monitor.error(); as message) {
+<p
+  class="relative m-0 truncate px-2.5 text-[0.7rem] text-(--app-danger)"
+  role="alert"
+>
+  {{ message }}
+</p>
+} @else if (monitor.metrics(); as m) {
+<section class="relative flex flex-col gap-2 px-2.5 py-2" aria-live="polite">
+  <app-monitor-metric-bar [percent]="monitor.cpuPercent()">
+    <svg lucideCpu [size]="iconSize" [strokeWidth]="2"></svg>
+  </app-monitor-metric-bar>
+
+  <app-monitor-metric-bar [percent]="monitor.memoryPercent()">
+    <svg lucideMemoryStick [size]="iconSize" [strokeWidth]="2"></svg>
+  </app-monitor-metric-bar>
+
+  <app-monitor-net-temp
+    [rxBytesPerSec]="m.networkRxBytesPerSec"
+    [txBytesPerSec]="m.networkTxBytesPerSec"
+  />
+</section>
+} @else {
+<p class="relative m-0 px-2.5 text-[0.7rem] text-(--app-muted)">{{ 'monitorWin.loading' | transloco }}</p>
+}

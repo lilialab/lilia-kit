@@ -29,8 +29,6 @@
   "monitor.enabledHint": "打开系统资源浮窗",
   "monitor.pinned": "窗口置顶",
   "monitor.pinnedHint": "浮在其他窗口之上",
-  "monitor.showTemperature": "显示温度",
-  "monitor.showTemperatureHint": "浮窗右下角显示最高温度",
   "monitor.hotkey": "显隐快捷键",
   "monitor.hotkeyHint": "保存后生效；被占用时可换一条；选「无」则关闭全局热键",
   "hotkey.none": "无",

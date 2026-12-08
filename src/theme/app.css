@@ -20,6 +20,7 @@
   /* 网速 ≥1M/s 提示色（吞吐活跃，非告警） */
   --app-net-mega: var(--ctp-sapphire);
   --monitor-fade-ms: 180ms;
+  --monitor-swap-ms: 120ms;
 }
 
 /* 监视浮窗：显隐由前端 opacity 对齐，结束后再 confirm hide */
@@ -30,4 +31,10 @@
 
 .monitor-shell.is-revealed {
   opacity: 1;
+}
+
+/* 迷你 ↔ 完整：整窗淡出（含底卡），换布局与窗尺寸后再淡入 */
+.monitor-shell.is-switching {
+  opacity: 0;
+  transition-duration: var(--monitor-swap-ms);
 }

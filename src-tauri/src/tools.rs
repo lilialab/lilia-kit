@@ -8,7 +8,7 @@ use tauri::{AppHandle, Runtime};
 
 use crate::settings::model::AppSettings;
 
-pub use commands::set_monitor_window_visible;
+pub use commands::{set_monitor_mini, set_monitor_window_visible, sync_monitor_window_size};
 pub use state::ToolsState;
 
 /// 按已保存 settings 对齐全部工具运行态（启用窗等）。

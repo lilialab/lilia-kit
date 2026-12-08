@@ -7,7 +7,6 @@
   "monitor": {
     "enabled": true,
     "pinned": true,
-    "showTemperature": true,
     "visibilityHotkey": "Control+Alt+M"
   }
 }

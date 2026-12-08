@@ -14,3 +14,15 @@ pub async fn set_monitor_window_visible(
 ) -> Result<(), String> {
     monitor::set_window_visible(&app, &state, visible)
 }
+
+/// 前端切换动画淡出后，按设置对齐监视窗尺寸。
+#[tauri::command]
+pub fn sync_monitor_window_size(app: AppHandle) -> Result<(), String> {
+    monitor::apply_size(&app)
+}
+
+/// 写入迷你态会话（托盘 / 浮窗双击共用）。
+#[tauri::command]
+pub fn set_monitor_mini(app: AppHandle, mini: bool) -> Result<(), String> {
+    monitor::set_mini(&app, mini)
+}

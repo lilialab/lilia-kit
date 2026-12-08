@@ -58,8 +58,7 @@ pnpm tauri build  # produce installers
 
 Also:
 
-- `pnpm format` — dprint
-- `pnpm lint` — ESLint
+- `pnpm check` — dprint + ESLint
 - `pnpm test` — pure-function tests (tsx)
 
 Pushing a `v*` tag runs [`.github/workflows/release.yml`](../../.github/workflows/release.yml) to draft multi-platform releases.

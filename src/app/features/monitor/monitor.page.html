@@ -1,35 +1,19 @@
 <main
-  class="monitor-shell relative flex h-screen flex-col justify-center gap-2 overflow-hidden px-2.5 py-2 text-(--app-fg) select-none"
-  [class.is-revealed]="revealed()"
+  class="monitor-shell relative flex h-screen flex-col justify-center overflow-hidden text-(--app-fg) select-none"
+  [class.is-revealed]="monitor.revealed()"
+  [class.is-switching]="monitor.switching()"
+  (contextmenu)="$event.preventDefault()"
 >
-  <!-- 全窗拖拽命中层：盖住子节点，避免文字/SVG 抢走拖拽 -->
-  <div class="absolute inset-0 z-10" data-tauri-drag-region></div>
+  <!-- 全窗拖拽命中层：盖住子节点，避免文字/SVG 抢走拖拽；双击切迷你 -->
+  <div
+    class="absolute inset-0 z-10"
+    data-tauri-drag-region
+    (dblclick)="monitorLifecycle.toggleMini()"
+  ></div>
 
-  @if (error(); as message) {
-  <p
-    class="relative m-0 truncate text-[0.7rem] text-(--app-danger)"
-    role="alert"
-  >
-    {{ message }}
-  </p>
-  } @else if (metrics(); as m) {
-  <section class="relative flex flex-col gap-2" aria-live="polite">
-    <app-monitor-metric-bar [percent]="m.cpuPercent">
-      <svg lucideCpu [size]="iconSize" [strokeWidth]="2"></svg>
-    </app-monitor-metric-bar>
-
-    <app-monitor-metric-bar [percent]="memoryPercent(m)">
-      <svg lucideMemoryStick [size]="iconSize" [strokeWidth]="2"></svg>
-    </app-monitor-metric-bar>
-
-    <app-monitor-net-temp
-      [rxBytesPerSec]="m.networkRxBytesPerSec"
-      [txBytesPerSec]="m.networkTxBytesPerSec"
-      [temperatures]="m.temperatures"
-      [showTemperature]="showTemperature()"
-    />
-  </section>
+  @if (monitor.mini()) {
+  <app-monitor-mini />
   } @else {
-  <p class="relative m-0 text-[0.7rem] text-(--app-muted)">{{ 'monitorWin.loading' | transloco }}</p>
+  <app-monitor-full />
   }
 </main>

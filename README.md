@@ -43,7 +43,7 @@ xattr -d com.apple.quarantine /path/to/LiliaKit.app
 
 - 托盘菜单或左键（Windows / Linux）显隐设置窗；关闭设置窗进入托盘，不退出
 - `Ctrl+Alt+M`（Mac：`⌃⌥M`）切换监视器显隐（可在设置中修改或关闭）
-- 设置：通用（开机启动、语言、外观）与监视器（启用、置顶、温度、热键）；改完底部统一保存
+- 设置：通用（开机启动、语言、外观）与监视器（启用、置顶、热键）；改完底部统一保存
 - 变更记录见 [`CHANGELOG.md`](CHANGELOG.md)
 
 ## 开发
@@ -58,8 +58,7 @@ pnpm tauri build  # 打安装包
 
 其它：
 
-- `pnpm format` — dprint
-- `pnpm lint` — ESLint
+- `pnpm check` — dprint + ESLint
 - `pnpm test` — 纯函数单测（tsx）
 
 推送 `v*` tag 后由 [`.github/workflows/release.yml`](.github/workflows/release.yml) 打多平台 Draft Release。
