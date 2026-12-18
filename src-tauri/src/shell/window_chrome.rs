@@ -25,7 +25,7 @@ fn apply_macos<R: Runtime>(window: &WebviewWindow<R>) {
         EffectsBuilder::new()
             .effects([Effect::HudWindow, Effect::Popover, Effect::Sidebar])
             .state(EffectState::Active)
-            .radius(12.0)
+            .radius(4.0)
             .build(),
     );
 }

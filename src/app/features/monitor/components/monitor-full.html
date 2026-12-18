@@ -1,6 +1,6 @@
 @if (monitor.error(); as message) {
 <p
-  class="relative m-0 truncate px-2.5 text-[0.7rem] text-(--app-danger)"
+  class="relative m-0 max-w-55 truncate px-2.5 py-2 text-[0.7rem] text-(--app-danger)"
   role="alert"
 >
   {{ message }}
@@ -21,5 +21,5 @@
   />
 </section>
 } @else {
-<p class="relative m-0 px-2.5 text-[0.7rem] text-(--app-muted)">{{ 'monitorWin.loading' | transloco }}</p>
+<p class="relative m-0 max-w-55 truncate px-2.5 py-2 text-[0.7rem] text-(--app-muted)">{{ 'monitorWin.loading' | transloco }}</p>
 }

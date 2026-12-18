@@ -13,6 +13,7 @@ const ICON_SIZE = 14;
   selector: 'app-monitor-full',
   templateUrl: './monitor-full.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
   imports: [MonitorMetricBar, MonitorNetTemp, LucideCpu, LucideMemoryStick, TranslocoPipe],
 })
 export class MonitorFull {

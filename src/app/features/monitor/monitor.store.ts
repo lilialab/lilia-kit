@@ -8,8 +8,6 @@ interface MonitorState {
   revealed: boolean;
   /** 迷你态：浮窗只留图标 */
   mini: boolean;
-  /** 迷你 ↔ 完整切换中：整窗淡出，遮住换布局与改窗尺寸 */
-  switching: boolean;
   metrics: SystemMetrics | null;
   error: string | null;
 }
@@ -22,7 +20,6 @@ export const MonitorStore = signalStore(
   withState<MonitorState>({
     revealed: false,
     mini: false,
-    switching: false,
     metrics: null,
     error: null,
   }),
@@ -57,13 +54,6 @@ export const MonitorStore = signalStore(
     },
     setMini(mini: boolean): void {
       patchState(store, { mini });
-    },
-    setSwitching(switching: boolean): void {
-      patchState(store, { switching });
-    },
-    /** 尺寸对齐后落定迷你态并结束切换动画 */
-    finishMiniSwitch(mini: boolean): void {
-      patchState(store, { mini, switching: false });
     },
     setMetrics(metrics: SystemMetrics): void {
       patchState(store, { metrics, error: null });

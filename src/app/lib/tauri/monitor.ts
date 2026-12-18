@@ -16,9 +16,9 @@ export function setMonitorWindowVisible(visible: boolean): Promise<void> {
   return invoke('set_monitor_window_visible', { visible });
 }
 
-/** 按设置对齐监视窗尺寸（迷你 ↔ 完整）；由前端动画淡出后调用 */
-export function syncMonitorWindowSize(): Promise<void> {
-  return invoke('sync_monitor_window_size');
+/** 将量到的内容尺寸写入 OS 窗（启动 / 迷你切换后） */
+export function syncMonitorWindowSize(width: number, height: number): Promise<void> {
+  return invoke('sync_monitor_window_size', { width, height });
 }
 
 /** 写入迷你态会话；落盘后由 `app-session-changed` 驱动切换动画 */

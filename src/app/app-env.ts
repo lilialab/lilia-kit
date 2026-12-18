@@ -66,11 +66,7 @@ export const AppEnv = signalStore(
       store.applyLocale(store.locale());
 
       async function syncFromRust(): Promise<void> {
-        try {
-          store.applyResolved(await getResolvedAppEnv());
-        } catch {
-          /* 保持启动兜底 */
-        }
+        void getResolvedAppEnv().then((env) => store.applyResolved(env));
         const unlisten = await onAppEnvChanged((env) => store.applyResolved(env));
         destroyRef.onDestroy(unlisten);
       }

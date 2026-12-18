@@ -15,6 +15,7 @@ use super::window_labels;
 
 const MENU_MONITOR_TOGGLE: &str = "monitor-toggle";
 const MENU_MONITOR_MINI: &str = "monitor-mini";
+const MENU_SETTINGS: &str = "settings";
 const MENU_QUIT: &str = "quit";
 
 trait SetMenuChecked: Send + Sync {
@@ -50,9 +51,9 @@ pub fn build<R: Runtime>(
 ) -> tauri::Result<Menu<R>> {
     let monitor_visible = is_monitor_visible(app);
     let mini = session::read(app).monitor.mini;
-    let (monitor_label, monitor_mini_label, quit_label) = match locale {
-        AppLocale::Zh => ("监视器", "监视器 · 迷你", "退出"),
-        AppLocale::En => ("Monitor", "Monitor · Mini", "Quit"),
+    let (monitor_label, monitor_mini_label, settings_label, quit_label) = match locale {
+        AppLocale::Zh => ("监视器", "监视器 · 迷你", "设置", "退出"),
+        AppLocale::En => ("Monitor", "Monitor · Mini", "Settings", "Quit"),
     };
     let monitor_toggle = CheckMenuItem::with_id(
         app,
@@ -71,6 +72,7 @@ pub fn build<R: Runtime>(
         None::<&str>,
     )?;
     let sep = PredefinedMenuItem::separator(app)?;
+    let settings = MenuItem::with_id(app, MENU_SETTINGS, settings_label, true, None::<&str>)?;
     let quit = MenuItem::with_id(app, MENU_QUIT, quit_label, true, None::<&str>)?;
 
     if let Ok(mut guard) = state.0.lock() {
@@ -80,7 +82,7 @@ pub fn build<R: Runtime>(
         });
     }
 
-    Menu::with_items(app, &[&monitor_toggle, &monitor_mini, &sep, &quit])
+    Menu::with_items(app, &[&monitor_toggle, &monitor_mini, &sep, &settings, &quit])
 }
 
 /// 监视器显隐 / 迷你态变化后，更新两项勾选。
@@ -100,6 +102,7 @@ pub fn on_event<R: Runtime>(app: &AppHandle<R>, id: &str) {
     match id {
         MENU_MONITOR_TOGGLE => tools::monitor::emit_toggle(app),
         MENU_MONITOR_MINI => toggle_monitor_mini(app),
+        MENU_SETTINGS => super::tray::show_main_window(app),
         MENU_QUIT => app.exit(0),
         _ => {}
     }

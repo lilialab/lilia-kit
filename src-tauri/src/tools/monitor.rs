@@ -16,15 +16,8 @@ use crate::tools::ToolsState;
 
 const EVENT_MONITOR_TOGGLE: &str = "monitor-toggle";
 
-/// 完整模式窗口尺寸（逻辑像素）
-const FULL_WIDTH: f64 = 220.0;
-const FULL_HEIGHT: f64 = 78.0;
-/// 迷你态横排：CPU / 内存 / 网速（暂不含温度）
-const MINI_ICON: f64 = 14.0;
-const MINI_GAP: f64 = 8.0;
-const MINI_PAD_X: f64 = 20.0;
-const MINI_PAD_Y: f64 = 16.0;
-const MINI_ITEMS: f64 = 3.0;
+/// 隐藏建窗占位尺寸；仅保证 WebView 有非零初始尺寸，显示前由前端实测 `.monitor-shell` 覆盖。
+const PLACEHOLDER_SIZE: (f64, f64) = (1.0, 1.0);
 
 /// 按已保存的监视器设置对齐运行态（启用 / 置顶）。
 pub fn apply_from_settings<R: Runtime>(
@@ -59,9 +52,8 @@ pub fn set_enabled<R: Runtime>(
     state.set_monitor_enabled(enabled);
 
     let result = if enabled {
-        // 启动恢复时按会话里的显隐；用户重新启用时 visible 已被重置为 true
-        let visible = session::read(app).monitor.visible;
-        open(app, visible).map_err(|err| err.to_string())
+        // 建窗先隐藏；前端按会话里的显隐在量完尺寸后再决定是否显示
+        open(app).map_err(|err| err.to_string())
     } else {
         let result = destroy(app);
         if result.is_ok() {
@@ -107,7 +99,7 @@ pub(crate) fn set_window_visible<R: Runtime>(
         .map_err(|_| "tools state poisoned".to_string())?;
 
     let result = if visible {
-        open(app, visible).map_err(|err| err.to_string())
+        open(app).map_err(|err| err.to_string())
     } else {
         hide(app)
     };
@@ -125,12 +117,12 @@ pub fn set_mini<R: Runtime>(app: &AppHandle<R>, mini: bool) -> Result<(), String
     Ok(())
 }
 
-/// 前端切换动画淡出后，按会话与设置对齐浮窗尺寸（迷你 ↔ 完整）。
-pub fn apply_size<R: Runtime>(app: &AppHandle<R>) -> Result<(), String> {
+/// 前端算出的逻辑尺寸写入 OS 窗（迷你 ↔ 完整 / 温度加宽）。
+pub fn apply_size<R: Runtime>(app: &AppHandle<R>, width: f64, height: f64) -> Result<(), String> {
     let Some(window) = app.get_webview_window(window_labels::MONITOR) else {
         return Ok(());
     };
-    let size = current_size(app);
+    let size = LogicalSize::new(width, height);
     // 部分平台对非 resizable 窗忽略程序化尺寸
     let _ = window.set_resizable(true);
     let result = window.set_size(size);
@@ -162,7 +154,9 @@ pub fn on_destroyed<R: Runtime>(app: &AppHandle<R>, state: &ToolsState) {
     let _ = crate::settings::apply_app_settings(app, state, &next);
 }
 
-fn open<R: Runtime>(app: &AppHandle<R>, visible: bool) -> tauri::Result<()> {
+/// 已有窗则显示；否则按占位尺寸建窗并保持隐藏。
+/// 真实尺寸与显现由前端量完内容后请求（mac 毛玻璃不会先闪一块占位窗）。
+fn open<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
     if let Some(existing) = app.get_webview_window(window_labels::MONITOR) {
         let _ = existing.unminimize();
         match existing.show() {
@@ -175,7 +169,6 @@ fn open<R: Runtime>(app: &AppHandle<R>, visible: bool) -> tauri::Result<()> {
     }
 
     let settings = settings::read_app_settings(app).unwrap_or_default();
-    let size = window_size(session::read(app).monitor.mini);
 
     let builder = WebviewWindowBuilder::new(
         app,
@@ -183,7 +176,7 @@ fn open<R: Runtime>(app: &AppHandle<R>, visible: bool) -> tauri::Result<()> {
         WebviewUrl::App("index.html".into()),
     )
     .title("监视器")
-    .inner_size(size.width, size.height)
+    .inner_size(PLACEHOLDER_SIZE.0, PLACEHOLDER_SIZE.1)
     .resizable(false)
     .maximizable(false)
     .minimizable(false)
@@ -194,7 +187,7 @@ fn open<R: Runtime>(app: &AppHandle<R>, visible: bool) -> tauri::Result<()> {
     .always_on_top(settings.monitor.pinned)
     .skip_taskbar(true)
     .shadow(false)
-    .visible(visible);
+    .visible(false);
 
     #[cfg(windows)]
     let builder = builder.drag_and_drop(false).no_redirection_bitmap(true);
@@ -238,37 +231,5 @@ fn wait_gone<R: Runtime>(app: &AppHandle<R>) {
             return;
         }
         std::thread::sleep(Duration::from_millis(10));
-    }
-}
-
-/// 按迷你态推导窗口尺寸；迷你为横排固定占地。
-fn window_size(mini: bool) -> LogicalSize<f64> {
-    if !mini {
-        return LogicalSize::new(FULL_WIDTH, FULL_HEIGHT);
-    }
-    let width = MINI_PAD_X + MINI_ITEMS * MINI_ICON + (MINI_ITEMS - 1.0) * MINI_GAP;
-    LogicalSize::new(width, MINI_ICON + MINI_PAD_Y)
-}
-
-fn current_size<R: Runtime>(app: &AppHandle<R>) -> LogicalSize<f64> {
-    window_size(session::read(app).monitor.mini)
-}
-
-#[cfg(test)]
-mod tests {
-    use super::window_size;
-
-    #[test]
-    fn full_mode_keeps_fixed_size() {
-        let size = window_size(false);
-        assert_eq!(size.width, 220.0);
-        assert_eq!(size.height, 78.0);
-    }
-
-    #[test]
-    fn mini_mode_is_horizontal_row() {
-        let size = window_size(true);
-        assert_eq!(size.width, 78.0);
-        assert_eq!(size.height, 30.0);
     }
 }

@@ -11,7 +11,7 @@ Cross-platform desktop toolkit, starting with a system monitor. Lives in the tra
 - System monitor overlay: CPU, memory, aggregate network speed, peak temperature; ~2s refresh; compact bar, always-on-top, translucent, skip taskbar, draggable
 - Load-based coloring; faster network speeds get an accent hint
 - Global hotkey to show / hide the monitor (default `Ctrl+Alt+M`, Mac `⌃⌥M`); presets or off in Settings
-- System tray: show / hide main window, quit; closing the main window hides to tray; no Dock icon on macOS
+- System tray: menu has Monitor / Mini / Settings / Quit; Windows / Linux also toggle the main window on left-click; closing the main window hides to tray; no Dock icon on macOS
 - Optional launch at login: start silently in the tray
 - Appearance: system / Latte / Mocha (Catppuccin)
 - UI language: system / Chinese / English (non-Chinese OS falls back to English)
@@ -41,7 +41,7 @@ xattr -d com.apple.quarantine /path/to/LiliaKit.app
 
 ## Usage
 
-- Tray menu or left-click (Windows / Linux) to show / hide Settings; closing Settings hides to tray (does not quit)
+- Tray “Settings” opens the settings window; Windows / Linux can also toggle it with a left-click; closing Settings hides to tray (does not quit)
 - `Ctrl+Alt+M` (Mac: `⌃⌥M`) toggles the monitor (change or disable in Settings)
 - Settings: General (launch at login, language, appearance) and Monitor (enable, pin, temperature, hotkey); save from the footer
 - See [`CHANGELOG.md`](../../CHANGELOG.md) for release notes

@@ -20,8 +20,9 @@
   }
 }
 
-/* 监视浮窗：Win 近实底；mac 淡底露出 vibrancy */
+/* 监视浮窗：Win 近实底；mac 淡底露出 vibrancy；圆角与 window_chrome radius 对齐 */
 .monitor-shell {
+  border-radius: 4px;
   background: color-mix(in srgb, var(--app-bg) 96%, transparent);
 }
 
