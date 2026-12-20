@@ -1,17 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import {
-  DEFAULT_MONITOR_VISIBILITY_HOTKEY,
-  formatAccelDisplay,
-  HOTKEY_PRESETS,
-} from '@/app/shared/hotkey-format';
+import { formatAccelDisplay, HOTKEY_PRESETS } from '@/app/shared/hotkey-format';
 import { AppPlatform } from '@/app/types/appSettings';
 
 describe('HOTKEY_PRESETS', () => {
-  it('includes default monitor visibility hotkey', () => {
-    assert.equal(DEFAULT_MONITOR_VISIBILITY_HOTKEY, 'Control+Alt+M');
-    assert.ok(HOTKEY_PRESETS.includes(DEFAULT_MONITOR_VISIBILITY_HOTKEY));
+  it('contains no empty accel', () => {
+    assert.ok(HOTKEY_PRESETS.length > 0);
+    assert.ok(HOTKEY_PRESETS.every((accel) => accel.length > 0));
   });
 });
 

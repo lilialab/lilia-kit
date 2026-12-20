@@ -11,9 +11,7 @@ use session::load_app_session;
 use settings::{
     default_app_settings, get_resolved_app_env, load_app_settings, save_app_settings,
 };
-use tools::{
-    ToolsState, set_monitor_mini, set_monitor_window_visible, sync_monitor_window_size,
-};
+use tools::{ToolsState, set_monitor_mini, show_monitor_window, sync_monitor_window_size};
 
 /// 启动 Tauri：托盘、设置、工具窗与全局快捷键。
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -37,7 +35,7 @@ pub fn run() {
             load_app_settings,
             save_app_settings,
             default_app_settings,
-            set_monitor_window_visible,
+            show_monitor_window,
             sync_monitor_window_size,
             set_monitor_mini,
             load_app_session,

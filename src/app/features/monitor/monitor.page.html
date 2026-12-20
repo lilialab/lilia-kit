@@ -1,6 +1,5 @@
 <main
   class="monitor-shell relative flex w-max flex-col overflow-hidden text-(--app-fg) select-none"
-  [class.is-revealed]="monitor.revealed()"
   (contextmenu)="$event.preventDefault()"
 >
   <!-- 全窗拖拽命中层：盖住子节点，避免文字/SVG 抢走拖拽；双击切迷你 -->

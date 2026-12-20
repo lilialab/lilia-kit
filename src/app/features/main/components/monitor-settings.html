@@ -25,12 +25,12 @@
   <p class="mt-2 text-xs text-(--app-muted)">{{ 'monitor.pinnedHint' | transloco }}</p>
 
   <div class="mt-4">
-    <p class="mb-2 text-sm">{{ 'monitor.hotkey' | transloco }}</p>
+    <p class="mb-2 text-sm">{{ 'monitor.modeHotkey' | transloco }}</p>
     <app-hotkey-preset
-      [value]="settings.monitor.visibilityHotkey"
+      [value]="settings.monitor.modeHotkey"
       [disabled]="appSettings.saving()"
-      (valueChange)="patch('visibilityHotkey', $event)"
+      (valueChange)="patch('modeHotkey', $event)"
     />
-    <p class="mt-2 text-xs text-(--app-muted)">{{ 'monitor.hotkeyHint' | transloco }}</p>
+    <p class="mt-2 text-xs text-(--app-muted)">{{ 'monitor.modeHotkeyHint' | transloco }}</p>
   </div>
 }

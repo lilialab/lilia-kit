@@ -91,21 +91,32 @@ mod tests {
         let partial =
             parse_settings_json(r#"{"monitor":{"pinned":false}}"#).expect("parse");
         assert!(!partial.monitor.pinned);
-        assert_eq!(partial.monitor.visibility_hotkey, "Control+Alt+M");
+        assert!(partial.monitor.enabled);
+        assert_eq!(partial.monitor.mode_hotkey, "Control+Alt+M");
     }
 
     #[test]
     fn empty_monitor_object_keeps_defaults() {
         let partial = parse_settings_json(r#"{"monitor":{}}"#).expect("parse");
         assert!(partial.monitor.pinned);
-        assert_eq!(partial.monitor.visibility_hotkey, "Control+Alt+M");
+        assert!(partial.monitor.enabled);
+        assert_eq!(partial.monitor.mode_hotkey, "Control+Alt+M");
     }
 
     #[test]
-    fn empty_visibility_hotkey_means_unbound() {
-        let partial = parse_settings_json(r#"{"monitor":{"visibilityHotkey":""}}"#)
+    fn empty_mode_hotkey_means_unbound() {
+        let partial = parse_settings_json(r#"{"monitor":{"modeHotkey":""}}"#)
             .expect("parse");
-        assert_eq!(partial.monitor.visibility_hotkey, "");
+        assert_eq!(partial.monitor.mode_hotkey, "");
+    }
+
+    #[test]
+    fn ignores_legacy_visibility_hotkey() {
+        let partial =
+            parse_settings_json(r#"{"monitor":{"visibilityHotkey":""}}"#).expect("parse");
+        assert!(partial.monitor.enabled);
+        assert!(partial.monitor.pinned);
+        assert_eq!(partial.monitor.mode_hotkey, "Control+Alt+M");
     }
 
     #[test]
@@ -121,7 +132,7 @@ mod tests {
         assert!(!defaults.general.launch_at_login);
         assert!(defaults.monitor.enabled);
         assert!(defaults.monitor.pinned);
-        assert_eq!(defaults.monitor.visibility_hotkey, "Control+Alt+M");
+        assert_eq!(defaults.monitor.mode_hotkey, "Control+Alt+M");
     }
 
     #[test]

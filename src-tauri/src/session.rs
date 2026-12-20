@@ -12,22 +12,11 @@ const SESSION_FILE: &str = "session.json";
 const EVENT_APP_SESSION_CHANGED: &str = "app-session-changed";
 
 /// 监视器视图状态。
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct MonitorSession {
-    /// 浮窗是否显示（OS 层）
-    pub visible: bool,
     /// 迷你态：浮窗只留图标
     pub mini: bool,
-}
-
-impl Default for MonitorSession {
-    fn default() -> Self {
-        Self {
-            visible: true,
-            mini: false,
-        }
-    }
 }
 
 /// 应用会话状态（缺字段按各自默认补齐）。
@@ -77,7 +66,7 @@ pub fn update<R: Runtime>(
     Ok(session)
 }
 
-/// 读会话状态（给前端定初始显隐与布局）。
+/// 读会话状态（给前端定初始布局）。
 #[tauri::command]
 pub fn load_app_session(app: AppHandle) -> AppSession {
     read(&app)
@@ -90,23 +79,21 @@ mod tests {
     #[test]
     fn empty_object_uses_defaults() {
         let session: AppSession = serde_json::from_str("{}").expect("parse");
-        assert!(session.monitor.visible);
         assert!(!session.monitor.mini);
     }
 
     #[test]
-    fn partial_monitor_keeps_other_defaults() {
+    fn partial_monitor_parses_mini() {
         let session: AppSession =
             serde_json::from_str(r#"{"monitor":{"mini":true}}"#).expect("parse");
-        assert!(session.monitor.visible);
         assert!(session.monitor.mini);
     }
 
     #[test]
-    fn parses_saved_shape() {
+    fn ignores_legacy_visible_field() {
         let session: AppSession =
-            serde_json::from_str(r#"{"monitor":{"visible":false,"mini":true}}"#).expect("parse");
-        assert!(!session.monitor.visible);
+            serde_json::from_str(r#"{"monitor":{"visible":false,"mini":true}}"#)
+                .expect("parse");
         assert!(session.monitor.mini);
     }
 }

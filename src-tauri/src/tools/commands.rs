@@ -5,14 +5,13 @@ use tauri::{AppHandle, State};
 use super::monitor;
 use super::ToolsState;
 
-/// 前端请求的监视器 OS 显隐（show 可补建窗；hide 仅隐藏）。
+/// 前端量完尺寸后请求显示监视窗（建窗时保持隐藏，避免先闪占位窗）。
 #[tauri::command]
-pub async fn set_monitor_window_visible(
+pub async fn show_monitor_window(
     app: AppHandle,
     state: State<'_, ToolsState>,
-    visible: bool,
 ) -> Result<(), String> {
-    monitor::set_window_visible(&app, &state, visible)
+    monitor::show_window(&app, &state)
 }
 
 /// 前端算出逻辑尺寸后写入 OS 窗。

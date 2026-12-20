@@ -1,4 +1,4 @@
-//! 全局快捷键：按绑定表注册；监视器显隐；截图等后续追加。
+//! 全局快捷键：按绑定表注册；工具热键在此追加。
 
 use std::collections::HashMap;
 use std::sync::Mutex;
@@ -12,7 +12,7 @@ use crate::tools;
 /// 热键槽位（多工具共用一张表）。
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum BindingId {
-    MonitorVisibility,
+    MonitorMode,
 }
 
 /// 当前已注册的 accel（按槽位）。
@@ -57,8 +57,8 @@ pub fn apply_from_settings<R: Runtime>(
 
 fn desired_bindings(settings: &AppSettings) -> Vec<(BindingId, String)> {
     vec![(
-        BindingId::MonitorVisibility,
-        settings.monitor.visibility_hotkey.clone(),
+        BindingId::MonitorMode,
+        settings.monitor.mode_hotkey.clone(),
     )]
 }
 
@@ -122,17 +122,15 @@ fn register_binding<R: Runtime>(
         .map_err(|err| format!("无效快捷键「{accel}」: {err}"))?;
 
     let result = match id {
-        BindingId::MonitorVisibility => app.global_shortcut().on_shortcut(
+        BindingId::MonitorMode => app.global_shortcut().on_shortcut(
             shortcut,
             |app, _shortcut, event| {
                 if event.state == ShortcutState::Pressed {
-                    tools::monitor::emit_toggle(app);
+                    tools::monitor::toggle_mini(app);
                 }
             },
         ),
     };
 
-    result.map_err(|_| {
-        format!("快捷键「{accel}」可能被占用，请换一条后重试")
-    })
+    result.map_err(|_| format!("快捷键「{accel}」可能被占用，请换一条后重试"))
 }

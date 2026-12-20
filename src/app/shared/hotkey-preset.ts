@@ -20,7 +20,7 @@ export class HotkeyPreset {
   /** 当前 accel；空 = 未绑定 */
   readonly value = input('');
   readonly disabled = input(false);
-  /** 候选列表；默认监视器显隐那套 */
+  /** 候选列表；默认内置预设 */
   readonly presets = input<readonly string[]>(HOTKEY_PRESETS);
   readonly valueChange = output<string>();
 

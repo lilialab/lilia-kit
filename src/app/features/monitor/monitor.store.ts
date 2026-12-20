@@ -4,8 +4,6 @@ import { patchState, signalStore, withComputed, withMethods, withState } from '@
 import type { SystemMetrics, TemperatureMetric } from '@/app/lib/tauri/metrics';
 
 interface MonitorState {
-  /** 逻辑显现：驱动淡入淡出；首屏先透明再淡入 */
-  revealed: boolean;
   /** 迷你态：浮窗只留图标 */
   mini: boolean;
   metrics: SystemMetrics | null;
@@ -18,7 +16,6 @@ interface MonitorState {
  */
 export const MonitorStore = signalStore(
   withState<MonitorState>({
-    revealed: false,
     mini: false,
     metrics: null,
     error: null,
@@ -49,9 +46,6 @@ export const MonitorStore = signalStore(
     };
   }),
   withMethods((store) => ({
-    setRevealed(revealed: boolean): void {
-      patchState(store, { revealed });
-    },
     setMini(mini: boolean): void {
       patchState(store, { mini });
     },

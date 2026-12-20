@@ -57,8 +57,8 @@ export interface MonitorSettings {
   enabled: boolean;
   /** 是否置顶 */
   pinned: boolean;
-  /** 显隐全局快捷键 accel；空字符串 = 未绑定 */
-  visibilityHotkey: string;
+  /** mini / full 模式切换全局快捷键 accel；空字符串 = 未绑定 */
+  modeHotkey: string;
 }
 
 /** 应用偏好设置（与 Rust `AppSettings` / settings.json 对齐，按分组） */

@@ -43,6 +43,12 @@ pub fn setup<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
             });
     }
 
+    // mac 菜单栏用模板图（原 tool-case 加粗，纯黑 + 透明底，随系统明暗自动反色）；其余平台仍用应用图标。
+    #[cfg(target_os = "macos")]
+    {
+        builder = builder.icon_templated(tauri::include_image!("icons/tray-template.png"));
+    }
+    #[cfg(not(target_os = "macos"))]
     if let Some(icon) = app.default_window_icon() {
         builder = builder.icon(icon.clone());
     }
@@ -62,12 +68,12 @@ pub fn apply_locale<R: Runtime>(app: &AppHandle<R>, locale: AppLocale) -> Result
     Ok(())
 }
 
-/// 监视器显隐 / 迷你态变化：更新托盘勾选。
+/// 迷你态变化：更新托盘勾选。
 pub fn refresh_menu<R: Runtime>(app: &AppHandle<R>) {
     let Some(state) = app.try_state::<tray_menu::TrayMenuState>() else {
         return;
     };
-    tray_menu::refresh_checked(app, state.inner(), session::read(app).monitor.mini);
+    tray_menu::refresh_checked(state.inner(), session::read(app).monitor.mini);
 }
 
 /// 显示并聚焦主窗（二次启动 / 托盘找回）。

@@ -8,19 +8,12 @@ import {
 } from '@angular/core';
 
 import { getSystemMetrics } from '@/app/lib/tauri/metrics';
-import {
-  onMonitorToggle,
-  setMonitorMini,
-  setMonitorWindowVisible,
-  syncMonitorWindowSize,
-} from '@/app/lib/tauri/monitor';
+import { setMonitorMini, showMonitorWindow, syncMonitorWindowSize } from '@/app/lib/tauri/monitor';
 import { loadAppSession, onAppSessionChanged } from '@/app/lib/tauri/session';
 
 import { MonitorStore } from './monitor.store';
 
 const REFRESH_MS = 2000;
-/** 与 CSS `--monitor-fade-ms` 对齐；无 transition 时作兜底 */
-const FADE_MS = 180;
 
 interface ShellSize {
   width: number;
@@ -32,7 +25,7 @@ function errorText(err: unknown): string {
 }
 
 /**
- * 监视浮窗编排：显隐淡入淡出、迷你切换、会话订阅与指标轮询。
+ * 监视浮窗编排：首屏对齐尺寸后显示、迷你切换、会话订阅与指标轮询。
  * 与 `MonitorPage` 同生命周期（providers）。
  */
 @Injectable()
@@ -41,43 +34,12 @@ export class MonitorLifecycleService {
   private readonly injector = inject(Injector);
   private readonly hostEl = inject<ElementRef<HTMLElement>>(ElementRef);
 
-  private hideTimer: number | undefined;
   /** 最近一次成功写入 OS 窗的尺寸 */
   private syncedSize: ShellSize | undefined;
 
   constructor() {
     const destroyRef = inject(DestroyRef);
     this.boot(destroyRef);
-    destroyRef.onDestroy(() => this.dispose());
-  }
-
-  /* -------------------------------------------------------------------------- */
-  /* 显隐                                                                       */
-  /* -------------------------------------------------------------------------- */
-
-  async toggle(): Promise<void> {
-    if (this.monitor.revealed()) {
-      this.hide();
-      return;
-    }
-    await this.show();
-  }
-
-  private hide(): void {
-    this.clearHideTimer();
-    this.monitor.setRevealed(false);
-    this.hideTimer = window.setTimeout(() => {
-      this.hideTimer = undefined;
-      void setMonitorWindowVisible(false);
-    }, FADE_MS);
-  }
-
-  private async show(): Promise<void> {
-    this.clearHideTimer();
-    // 隐藏期间内容可能已变，显现前先对齐窗尺寸
-    await this.applyWindowSize();
-    await setMonitorWindowVisible(true);
-    requestAnimationFrame(() => this.monitor.setRevealed(true));
   }
 
   /* -------------------------------------------------------------------------- */
@@ -94,7 +56,7 @@ export class MonitorLifecycleService {
   /* -------------------------------------------------------------------------- */
 
   private boot(destroyRef: DestroyRef): void {
-    void this.revealFromSession().finally(() => this.startMetricsPolling(destroyRef));
+    void this.showOnBoot().finally(() => this.startMetricsPolling(destroyRef));
 
     void onAppSessionChanged((session) => {
       if (session.monitor.mini === this.monitor.mini()) {
@@ -103,29 +65,23 @@ export class MonitorLifecycleService {
       this.monitor.setMini(session.monitor.mini);
       void this.applyWindowSize();
     }).then((unlisten) => destroyRef.onDestroy(unlisten));
-
-    void onMonitorToggle(() => {
-      void this.toggle();
-    }).then((unlisten) => destroyRef.onDestroy(unlisten));
   }
 
-  /** 探测会话与首批指标 → 对齐窗尺寸 → 显现；探测失败写 error 照常显现 */
-  private async revealFromSession(): Promise<void> {
-    let visible = true;
+  /** 读会话与首批指标 → 对齐窗尺寸 → 显示；探测失败写 error 照常显示 */
+  private async showOnBoot(): Promise<void> {
     try {
       const session = await loadAppSession();
-      visible = session.monitor.visible;
       this.monitor.setMini(session.monitor.mini);
       this.monitor.setMetrics(await getSystemMetrics());
     } catch (err) {
       this.reportError(err);
     }
     await this.applyWindowSize();
-    if (!visible) {
-      return;
+    try {
+      await showMonitorWindow();
+    } catch (err) {
+      this.reportError(err);
     }
-    await setMonitorWindowVisible(true);
-    requestAnimationFrame(() => this.monitor.setRevealed(true));
   }
 
   private startMetricsPolling(destroyRef: DestroyRef): void {
@@ -180,16 +136,5 @@ export class MonitorLifecycleService {
 
   private reportError(err: unknown): void {
     this.monitor.setError(errorText(err));
-  }
-
-  private dispose(): void {
-    this.clearHideTimer();
-  }
-
-  private clearHideTimer(): void {
-    if (this.hideTimer !== undefined) {
-      window.clearTimeout(this.hideTimer);
-      this.hideTimer = undefined;
-    }
   }
 }

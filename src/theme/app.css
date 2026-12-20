@@ -19,15 +19,4 @@
   --app-danger: var(--app-tone-critical);
   /* 网速 ≥1M/s 提示色（吞吐活跃，非告警） */
   --app-net-mega: var(--ctp-sapphire);
-  --monitor-fade-ms: 180ms;
-}
-
-/* 监视浮窗：显隐由前端 opacity 对齐，结束后再 confirm hide */
-.monitor-shell {
-  opacity: 0;
-  transition: opacity var(--monitor-fade-ms) ease-out;
-}
-
-.monitor-shell.is-revealed {
-  opacity: 1;
 }

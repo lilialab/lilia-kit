@@ -1,20 +1,16 @@
-//! 监视器浮窗：开/关、显隐执行、销毁回写。
+//! 监视器浮窗：开/关、显示时机、销毁回写。
 //!
-//! 快捷键只发 `monitor-toggle`；显隐节奏由前端决定后再 invoke。
+//! 建窗先隐藏；前端量完内容尺寸后再 invoke 显示，避免先闪占位窗。
 
 use std::time::Duration;
 
-use tauri::{
-    AppHandle, Emitter, LogicalSize, Manager, Runtime, WebviewUrl, WebviewWindowBuilder,
-};
+use tauri::{AppHandle, LogicalSize, Manager, Runtime, WebviewUrl, WebviewWindowBuilder};
 
 use crate::session;
 use crate::settings;
 use crate::settings::model::MonitorSettings;
 use crate::shell::{tray, window_chrome, window_labels};
 use crate::tools::ToolsState;
-
-const EVENT_MONITOR_TOGGLE: &str = "monitor-toggle";
 
 /// 隐藏建窗占位尺寸；仅保证 WebView 有非零初始尺寸，显示前由前端实测 `.monitor-shell` 覆盖。
 const PLACEHOLDER_SIZE: (f64, f64) = (1.0, 1.0);
@@ -52,42 +48,22 @@ pub fn set_enabled<R: Runtime>(
     state.set_monitor_enabled(enabled);
 
     let result = if enabled {
-        // 建窗先隐藏；前端按会话里的显隐在量完尺寸后再决定是否显示
+        // 建窗先隐藏；前端量完尺寸后再请求显示
         open(app).map_err(|err| err.to_string())
     } else {
-        let result = destroy(app);
-        if result.is_ok() {
-            // 关掉后下次启用应可见，别把隐藏态留到下次
-            let _ = session::update(app, |s| s.monitor.visible = true);
-        }
-        result
+        destroy(app)
     };
 
     if result.is_err() {
         state.set_monitor_enabled(!enabled);
-    } else {
-        tray::refresh_menu(app);
     }
     result
 }
 
-/// 快捷键：仅向监视窗发 toggle 事件（未启用或无窗则忽略）。
-pub fn emit_toggle<R: Runtime>(app: &AppHandle<R>) {
-    let state = app.state::<ToolsState>();
-    if !state.monitor_enabled() {
-        return;
-    }
-    let Some(window) = app.get_webview_window(window_labels::MONITOR) else {
-        return;
-    };
-    let _ = window.emit(EVENT_MONITOR_TOGGLE, ());
-}
-
-/// 前端请求的 OS 显隐（show 可补建窗；hide 仅隐藏）。
-pub(crate) fn set_window_visible<R: Runtime>(
+/// 前端量完内容尺寸后请求显示监视窗。
+pub(crate) fn show_window<R: Runtime>(
     app: &AppHandle<R>,
     state: &ToolsState,
-    visible: bool,
 ) -> Result<(), String> {
     if !state.monitor_enabled() {
         return Ok(());
@@ -98,23 +74,27 @@ pub(crate) fn set_window_visible<R: Runtime>(
         .lock()
         .map_err(|_| "tools state poisoned".to_string())?;
 
-    let result = if visible {
-        open(app).map_err(|err| err.to_string())
-    } else {
-        hide(app)
+    let Some(window) = app.get_webview_window(window_labels::MONITOR) else {
+        return Ok(());
     };
-    if result.is_ok() {
-        let _ = session::update(app, |s| s.monitor.visible = visible);
-        tray::refresh_menu(app);
-    }
-    result
+    let _ = window.unminimize();
+    window.show().map_err(|err| err.to_string())
 }
 
-/// 写入迷你态会话并刷新托盘勾选；前端由 `app-session-changed` 驱动切换动画。
+/// 写入迷你态会话并刷新托盘勾选；前端由 `app-session-changed` 驱动切换布局。
 pub fn set_mini<R: Runtime>(app: &AppHandle<R>, mini: bool) -> Result<(), String> {
     session::update(app, |s| s.monitor.mini = mini)?;
     tray::refresh_menu(app);
     Ok(())
+}
+
+/// 翻转迷你态；在异步线程执行，避免主线程回调里写盘。
+pub fn toggle_mini<R: Runtime>(app: &AppHandle<R>) {
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move {
+        let next = !session::read(&app).monitor.mini;
+        let _ = set_mini(&app, next);
+    });
 }
 
 /// 前端算出的逻辑尺寸写入 OS 窗（迷你 ↔ 完整 / 温度加宽）。
@@ -187,7 +167,8 @@ fn open<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
     .always_on_top(settings.monitor.pinned)
     .skip_taskbar(true)
     .shadow(false)
-    .visible(false);
+    .visible(false)
+    .visible_on_all_workspaces(true);
 
     #[cfg(windows)]
     let builder = builder.drag_and_drop(false).no_redirection_bitmap(true);
@@ -196,13 +177,6 @@ fn open<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
 
     window_chrome::apply_to(&window);
     Ok(())
-}
-
-fn hide<R: Runtime>(app: &AppHandle<R>) -> Result<(), String> {
-    let Some(window) = app.get_webview_window(window_labels::MONITOR) else {
-        return Ok(());
-    };
-    window.hide().map_err(|err| err.to_string())
 }
 
 fn destroy<R: Runtime>(app: &AppHandle<R>) -> Result<(), String> {
