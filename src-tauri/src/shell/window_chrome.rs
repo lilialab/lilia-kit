@@ -1,4 +1,4 @@
-//! 按平台套用窗口外观：mac 系统毛玻璃；Windows 实色半透明（无特效）。
+//! 按平台套用窗口外观：mac 系统毛玻璃；Windows 10 1809+ / 11 用 blur behind（失败回落 CSS 半透明底）。
 
 use tauri::{Runtime, WebviewWindow};
 
@@ -32,7 +32,9 @@ fn apply_macos<R: Runtime>(window: &WebviewWindow<R>) {
 
 #[cfg(windows)]
 fn apply_windows<R: Runtime>(window: &WebviewWindow<R>) {
-    // 全 Windows：不用 Mica/Acrylic（拖动不跟手）；实底透明度交给 CSS。
+    use tauri::window::{Effect, EffectsBuilder};
+
+    // Blur 比 Acrylic 拖动顺；旧版 Windows 失败时保持 CSS 实色半透明底
     let _ = window.set_shadow(false);
-    let _ = window.set_effects(None::<tauri::utils::config::WindowEffectsConfig>);
+    let _ = window.set_effects(EffectsBuilder::new().effect(Effect::Blur).build());
 }
