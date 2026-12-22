@@ -1,6 +1,6 @@
 # LiliaKit Agent 指南
 
-跨平台桌面工具箱（Tauri 2 + Rust + Angular），目前以系统监视为主。桌面应用，不为浏览器单独降级。产品范围以 [README.md](README.md) 为准；要超出 README「当前不做」时，先跟用户确认。
+跨平台桌面工具箱（Tauri 2 + Rust + Angular），包含系统监视与剪贴板历史。桌面应用，不为浏览器单独降级。产品范围以 [README.md](README.md) 为准；要超出 README「当前不做」时，先跟用户确认。
 
 托盘常驻；关闭主窗进托盘，不退出。监视浮窗与设置窗分离。外观为跟随系统 / Catppuccin Latte / Mocha。
 
@@ -13,6 +13,7 @@
 | 路由 / 功能域 | `src/app/features/`（`*.page` + 域内模块） |
 | 主窗 / 设置 | `src/app/features/main/`（`main.page` + `AppSettingsStore`；表单在 `components/`） |
 | 监视浮窗 | `src/app/features/monitor/`（`monitor.page`；指标 UI 在 `components/`） |
+| 剪贴板面板 | `src/app/features/clipboard/`（`clipboard.page`；条目 UI 在 `components/`） |
 | 可复用 UI | `src/app/shared/`；域内 `components/` |
 | 主题色 | `src/theme/`（Catppuccin；跟随系统 / Latte / Mocha） |
 | 桌面 IO 封装 | `src/app/lib/tauri/`（唯一裸 `invoke` 出口）→ 实现再进 `src-tauri/src/` |

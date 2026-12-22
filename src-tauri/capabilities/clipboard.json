@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "clipboard",
+  "description": "Capability for the clipboard history panel",
+  "windows": ["clipboard"],
+  "permissions": ["core:default"]
+}

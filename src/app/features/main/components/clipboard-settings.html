@@ -1,0 +1,41 @@
+@if (appSettings.draft(); as settings) {
+  <h2 class="text-sm font-medium">{{ 'main.section.clipboard' | transloco }}</h2>
+  <p class="mt-1 text-xs text-(--app-muted)">{{ 'clipboard.blurb' | transloco }}</p>
+
+  <label class="mt-4 flex items-center gap-2 text-sm">
+    <input
+      type="checkbox"
+      [ngModel]="settings.clipboard.enabled"
+      [disabled]="appSettings.saving()"
+      (ngModelChange)="patch('enabled', $event)"
+    />
+    {{ 'clipboard.enabled' | transloco }}
+  </label>
+  <p class="mt-2 text-xs text-(--app-muted)">{{ 'clipboard.enabledHint' | transloco }}</p>
+
+  <div class="mt-4">
+    <label class="mb-2 block text-sm" for="clipboard-max-entries">{{ 'clipboard.maxEntries' | transloco }}</label>
+    <input
+      id="clipboard-max-entries"
+      type="number"
+      min="1"
+      step="1"
+      class="w-28 rounded border border-(--app-border) bg-transparent px-2 py-1 text-sm text-(--app-fg) outline-none focus:border-(--app-muted)"
+      [ngModel]="settings.clipboard.maxEntries"
+      [disabled]="appSettings.saving()"
+      (ngModelChange)="patchMaxEntries($event)"
+    />
+    <p class="mt-2 text-xs text-(--app-muted)">{{ 'clipboard.maxEntriesHint' | transloco }}</p>
+  </div>
+
+  <div class="mt-4">
+    <p class="mb-2 text-sm">{{ 'clipboard.panelHotkey' | transloco }}</p>
+    <app-hotkey-preset
+      [value]="settings.clipboard.panelHotkey"
+      [presets]="hotkeyPresets"
+      [disabled]="appSettings.saving()"
+      (valueChange)="patch('panelHotkey', $event)"
+    />
+    <p class="mt-2 text-xs text-(--app-muted)">{{ 'clipboard.panelHotkeyHint' | transloco }}</p>
+  </div>
+}

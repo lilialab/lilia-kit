@@ -10,6 +10,14 @@ export const HOTKEY_PRESETS = [
   'Control+Shift+Period',
 ] as const;
 
+/** 剪贴板历史面板热键候选 */
+export const CLIPBOARD_HOTKEY_PRESETS = [
+  'Control+Alt+C',
+  'Control+Shift+C',
+  'Alt+Shift+C',
+  'Control+Shift+Period',
+] as const;
+
 export type HotkeyPresetId = (typeof HOTKEY_PRESETS)[number];
 
 /** 平台可读文案；空 accel 返回空串 */

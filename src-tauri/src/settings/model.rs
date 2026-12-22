@@ -50,12 +50,25 @@ pub struct MonitorSettings {
     pub mode_hotkey: String,
 }
 
+/// 剪贴板历史工具偏好。
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ClipboardSettings {
+    /// 是否启用（后台记录 + 面板热键）
+    pub enabled: bool,
+    /// 弹出历史面板全局快捷键 accel；空字符串 = 未绑定
+    pub panel_hotkey: String,
+    /// 历史最多保留条数
+    pub max_entries: usize,
+}
+
 /// 应用偏好设置（按分组：通用 + 各工具）。
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AppSettings {
     pub general: GeneralSettings,
     pub monitor: MonitorSettings,
+    pub clipboard: ClipboardSettings,
 }
 
 impl Default for AppSettings {

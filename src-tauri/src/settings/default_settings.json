@@ -8,5 +8,10 @@
     "enabled": true,
     "pinned": true,
     "modeHotkey": "Control+Alt+M"
+  },
+  "clipboard": {
+    "enabled": true,
+    "panelHotkey": "Control+Alt+C",
+    "maxEntries": 200
   }
 }

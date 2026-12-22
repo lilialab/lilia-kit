@@ -13,6 +13,7 @@ use crate::tools;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum BindingId {
     MonitorMode,
+    ClipboardPanel,
 }
 
 /// 当前已注册的 accel（按槽位）。
@@ -56,10 +57,18 @@ pub fn apply_from_settings<R: Runtime>(
 }
 
 fn desired_bindings(settings: &AppSettings) -> Vec<(BindingId, String)> {
-    vec![(
-        BindingId::MonitorMode,
-        settings.monitor.mode_hotkey.clone(),
-    )]
+    let clipboard_hotkey = if settings.clipboard.enabled {
+        settings.clipboard.panel_hotkey.clone()
+    } else {
+        String::new()
+    };
+    vec![
+        (
+            BindingId::MonitorMode,
+            settings.monitor.mode_hotkey.clone(),
+        ),
+        (BindingId::ClipboardPanel, clipboard_hotkey),
+    ]
 }
 
 fn apply_binding<R: Runtime>(
@@ -127,6 +136,14 @@ fn register_binding<R: Runtime>(
             |app, _shortcut, event| {
                 if event.state == ShortcutState::Pressed {
                     tools::monitor::toggle_mini(app);
+                }
+            },
+        ),
+        BindingId::ClipboardPanel => app.global_shortcut().on_shortcut(
+            shortcut,
+            |app, _shortcut, event| {
+                if event.state == ShortcutState::Pressed {
+                    tools::clipboard::toggle_panel(app);
                 }
             },
         ),

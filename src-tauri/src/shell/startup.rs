@@ -18,6 +18,9 @@ pub fn setup(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
 
     tray::setup(app.handle())?;
 
+    // 读盘载入剪贴板历史并启动后台监听（启用位在下方 apply 里对齐）
+    crate::tools::clipboard::init(app.handle(), app_settings.clipboard.max_entries);
+
     apply_runtime_from_settings(app.handle(), tools.inner(), &app_settings)
         .map_err(std::io::Error::other)?;
 

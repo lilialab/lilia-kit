@@ -2,7 +2,7 @@
 
 [简体中文](../../README.md) | English
 
-Cross-platform desktop toolkit, starting with a system monitor. Lives in the tray. Built with Tauri 2 and the system WebView — no bundled Chromium.
+Cross-platform desktop toolkit with a system monitor and clipboard history. Lives in the tray. Built with Tauri 2 and the system WebView — no bundled Chromium.
 
 <!-- Add a screenshot later, e.g. ![LiliaKit](../screenshot.png) -->
 
@@ -11,12 +11,13 @@ Cross-platform desktop toolkit, starting with a system monitor. Lives in the tra
 - System monitor overlay: CPU, memory, aggregate network speed, peak temperature; ~2s refresh; compact bar, always-on-top, translucent, skip taskbar, draggable
 - Load-based coloring; faster network speeds get an accent hint
 - Global hotkey to toggle the monitor between mini and full mode (default `Ctrl+Alt+M`, Mac `⌃⌥M`); presets or off in Settings
+- Clipboard history (plain text; Windows / macOS / Linux, Wayland depends on the compositor): keeps the latest 200 entries on disk by default (configurable in settings), skips content identical to the latest entry, and skips sensitive content marked by password managers; `Ctrl+Alt+C` opens a centered panel with search, timestamps, single delete, and clear all; click an entry to expand inline with all text selected, then press `Ctrl+C` yourself (the app never writes the clipboard); closes on blur or `Esc`
 - System tray: menu has Mini / Settings / Quit; Windows / Linux also toggle the main window on left-click; closing the main window hides to tray; no Dock icon on macOS
 - Optional launch at login: start silently in the tray
 - Appearance: system / Latte / Mocha (Catppuccin)
 - UI language: system / Chinese / English (non-Chinese OS falls back to English)
 
-Out of scope for now: screenshot and other tools, free-form hotkey recording, accounts and sync.
+Out of scope for now: screenshot and other tools, auto-paste, free-form hotkey recording, accounts and sync.
 
 ## Install
 
@@ -43,7 +44,8 @@ xattr -d com.apple.quarantine /path/to/LiliaKit.app
 
 - Tray “Settings” opens the settings window; Windows / Linux can also toggle it with a left-click; closing Settings hides to tray (does not quit)
 - `Ctrl+Alt+M` (Mac: `⌃⌥M`) toggles the monitor between mini and full mode (change or disable in Settings)
-- Settings: General (launch at login, language, appearance) and Monitor (enable, pin, mode hotkey); save from the footer
+- `Ctrl+Alt+C` opens the clipboard history panel; search to filter, click an entry to expand and select all, then press `Ctrl+C` yourself; `Esc` or clicking elsewhere closes it
+- Settings: General (launch at login, language, appearance), Monitor (enable, pin, mode hotkey), and Clipboard (enable, panel hotkey); save from the footer
 - See [`CHANGELOG.md`](../../CHANGELOG.md) for release notes
 
 ## Development

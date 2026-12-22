@@ -2,3 +2,4 @@
 
 pub const MAIN: &str = "main";
 pub const MONITOR: &str = "monitor";
+pub const CLIPBOARD: &str = "clipboard";

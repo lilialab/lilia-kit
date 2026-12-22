@@ -61,8 +61,19 @@ export interface MonitorSettings {
   modeHotkey: string;
 }
 
+/** 剪贴板历史工具偏好 */
+export interface ClipboardSettings {
+  /** 是否启用（后台记录 + 面板热键） */
+  enabled: boolean;
+  /** 弹出历史面板全局快捷键 accel；空字符串 = 未绑定 */
+  panelHotkey: string;
+  /** 历史最多保留条数 */
+  maxEntries: number;
+}
+
 /** 应用偏好设置（与 Rust `AppSettings` / settings.json 对齐，按分组） */
 export interface AppSettings {
   general: GeneralSettings;
   monitor: MonitorSettings;
+  clipboard: ClipboardSettings;
 }

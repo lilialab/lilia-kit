@@ -1,0 +1,52 @@
+<main
+  class="clipboard-shell flex h-screen w-screen flex-col overflow-hidden text-(--app-fg)"
+  tabindex="-1"
+  (contextmenu)="$event.preventDefault()"
+  (keydown.escape)="hide()"
+>
+  <header class="flex shrink-0 items-center gap-2 border-b border-(--app-border) px-3 py-2">
+    <svg lucideSearch class="shrink-0 text-(--app-muted)" [size]="14" [strokeWidth]="2"></svg>
+    <input
+      #searchInput
+      type="text"
+      class="min-w-0 flex-1 bg-transparent text-sm text-(--app-fg) outline-none placeholder:text-(--app-muted)"
+      [attr.placeholder]="'clipboardPanel.searchPlaceholder' | transloco"
+      [attr.aria-label]="'clipboardPanel.searchAria' | transloco"
+      [ngModel]="clipboard.query()"
+      (ngModelChange)="clipboard.setQuery($event)"
+    />
+  </header>
+
+  @if (clipboard.error(); as message) {
+    <p class="shrink-0 px-3 py-1.5 text-xs text-(--app-danger)" role="alert">{{ message }}</p>
+  }
+
+  <div class="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto p-2">
+    @for (entry of clipboard.filteredEntries(); track entry.id) {
+      <app-clipboard-item
+        [entry]="entry"
+        [expanded]="clipboard.expandedId() === entry.id"
+        (pick)="select(entry)"
+        (remove)="remove(entry.id)"
+      />
+    } @empty {
+      <p class="m-0 px-2 py-6 text-center text-xs text-(--app-muted)">
+        {{ (clipboard.hasQuery() ? 'clipboardPanel.noMatch' : 'clipboardPanel.empty') | transloco }}
+      </p>
+    }
+  </div>
+
+  <footer
+    class="flex shrink-0 items-center justify-between gap-2 border-t border-(--app-border) px-3 py-1.5 text-[0.7rem] text-(--app-muted)"
+  >
+    <span>{{ 'clipboardPanel.hint' | transloco }}</span>
+    <button
+      type="button"
+      class="shrink-0 rounded px-1.5 py-0.5 enabled:hover:bg-(--app-surface-hover) enabled:hover:text-(--app-fg) disabled:cursor-not-allowed disabled:opacity-50"
+      [disabled]="clipboard.entries().length === 0"
+      (click)="clear()"
+    >
+      {{ 'clipboardPanel.clear' | transloco }}
+    </button>
+  </footer>
+</main>

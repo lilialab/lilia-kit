@@ -133,6 +133,26 @@ mod tests {
         assert!(defaults.monitor.enabled);
         assert!(defaults.monitor.pinned);
         assert_eq!(defaults.monitor.mode_hotkey, "Control+Alt+M");
+        assert!(defaults.clipboard.enabled);
+        assert_eq!(defaults.clipboard.panel_hotkey, "Control+Alt+C");
+        assert_eq!(defaults.clipboard.max_entries, 200);
+    }
+
+    #[test]
+    fn deep_merges_partial_clipboard_keeps_defaults() {
+        let partial =
+            parse_settings_json(r#"{"clipboard":{"enabled":false}}"#).expect("parse");
+        assert!(!partial.clipboard.enabled);
+        assert_eq!(partial.clipboard.panel_hotkey, "Control+Alt+C");
+        assert_eq!(partial.clipboard.max_entries, 200);
+        assert!(partial.monitor.enabled);
+    }
+
+    #[test]
+    fn parses_clipboard_max_entries() {
+        let partial =
+            parse_settings_json(r#"{"clipboard":{"maxEntries":50}}"#).expect("parse");
+        assert_eq!(partial.clipboard.max_entries, 50);
     }
 
     #[test]
