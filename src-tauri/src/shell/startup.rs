@@ -24,6 +24,9 @@ pub fn setup(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
     apply_runtime_from_settings(app.handle(), tools.inner(), &app_settings)
         .map_err(std::io::Error::other)?;
 
+    // 监视器浮窗存在时定时采样并推送快照
+    crate::metrics::spawn(app.handle().clone());
+
     // 主窗默认 conf 里 visible:false；普通启动再显示，`--startup` 静默留托盘
     #[cfg(desktop)]
     if !super::autostart::launched_from_startup() {

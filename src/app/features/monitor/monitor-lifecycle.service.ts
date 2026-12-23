@@ -7,13 +7,11 @@ import {
   Injector,
 } from '@angular/core';
 
-import { getSystemMetrics } from '@/app/lib/tauri/metrics';
+import { getSystemMetrics, onSystemMetrics } from '@/app/lib/tauri/metrics';
 import { setMonitorMini, showMonitorWindow, syncMonitorWindowSize } from '@/app/lib/tauri/monitor';
 import { loadAppSession, onAppSessionChanged } from '@/app/lib/tauri/session';
 
 import { MonitorStore } from './monitor.store';
-
-const REFRESH_MS = 2000;
 
 interface ShellSize {
   width: number;
@@ -25,7 +23,7 @@ function errorText(err: unknown): string {
 }
 
 /**
- * 监视浮窗编排：首屏对齐尺寸后显示、迷你切换、会话订阅与指标轮询。
+ * 监视浮窗编排：首屏对齐尺寸后显示、迷你切换、会话与指标事件订阅。
  * 与 `MonitorPage` 同生命周期（providers）。
  */
 @Injectable()
@@ -33,13 +31,13 @@ export class MonitorLifecycleService {
   private readonly monitor = inject(MonitorStore);
   private readonly injector = inject(Injector);
   private readonly hostEl = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly destroyRef = inject(DestroyRef);
 
   /** 最近一次成功写入 OS 窗的尺寸 */
   private syncedSize: ShellSize | undefined;
 
   constructor() {
-    const destroyRef = inject(DestroyRef);
-    this.boot(destroyRef);
+    void this.boot().catch((err: unknown) => this.reportError(err));
   }
 
   /* -------------------------------------------------------------------------- */
@@ -55,20 +53,13 @@ export class MonitorLifecycleService {
   /* 启动                                                                       */
   /* -------------------------------------------------------------------------- */
 
-  private boot(destroyRef: DestroyRef): void {
-    void this.showOnBoot().finally(() => this.startMetricsPolling(destroyRef));
-
-    void onAppSessionChanged((session) => {
-      if (session.monitor.mini === this.monitor.mini()) {
-        return;
-      }
-      this.monitor.setMini(session.monitor.mini);
-      void this.applyWindowSize();
-    }).then((unlisten) => destroyRef.onDestroy(unlisten));
+  private async boot(): Promise<void> {
+    await this.showInitialWindow();
+    this.subscribe();
   }
 
-  /** 读会话与首批指标 → 对齐窗尺寸 → 显示；探测失败写 error 照常显示 */
-  private async showOnBoot(): Promise<void> {
+  /** 拉首屏数据 → 对齐尺寸 → 显示窗口；拉取失败写 error 照常显示 */
+  private async showInitialWindow(): Promise<void> {
     try {
       const session = await loadAppSession();
       this.monitor.setMini(session.monitor.mini);
@@ -77,26 +68,28 @@ export class MonitorLifecycleService {
       this.reportError(err);
     }
     await this.applyWindowSize();
-    try {
-      await showMonitorWindow();
-    } catch (err) {
-      this.reportError(err);
-    }
+    await showMonitorWindow();
   }
 
-  private startMetricsPolling(destroyRef: DestroyRef): void {
-    const tick = (): void => {
-      void getSystemMetrics()
-        .then((metrics) => this.monitor.setMetrics(metrics))
-        .catch((err: unknown) => this.reportError(err))
-        .finally(() => {
-          // 错误态 / 加载态 / 温度块可能变化，渲染后对齐窗尺寸（尺寸未变则跳过 IPC）
-          void this.applyWindowSize();
-        });
-    };
-
-    const refreshTimer = window.setInterval(tick, REFRESH_MS);
-    destroyRef.onDestroy(() => window.clearInterval(refreshTimer));
+  /** 注册指标与会话事件订阅，销毁时解绑 */
+  private subscribe(): void {
+    const metricsSub = onSystemMetrics((metrics) => {
+      this.monitor.setMetrics(metrics);
+      void this.applyWindowSize();
+    });
+    const sessionSub = onAppSessionChanged((session) => {
+      if (session.monitor.mini === this.monitor.mini()) {
+        return;
+      }
+      this.monitor.setMini(session.monitor.mini);
+      void this.applyWindowSize();
+    });
+    this.destroyRef.onDestroy(() => {
+      void Promise.all([metricsSub, sessionSub]).then(([unlistenMetrics, unlistenSession]) => {
+        unlistenMetrics();
+        unlistenSession();
+      });
+    });
   }
 
   /* -------------------------------------------------------------------------- */
