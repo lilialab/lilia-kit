@@ -9,7 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { LucideX } from '@lucide/angular';
+import { LucideTrash } from '@lucide/angular';
 
 import type { ClipboardEntry } from '@/app/types/clipboard';
 import { formatClipboardTime } from '@/app/utils/clipboard';
@@ -18,7 +18,7 @@ import { formatClipboardTime } from '@/app/utils/clipboard';
 @Component({
   selector: 'app-clipboard-item',
   templateUrl: './clipboard-item.html',
-  imports: [LucideX, TranslocoPipe],
+  imports: [LucideTrash, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
 })
@@ -62,6 +62,21 @@ export class ClipboardItem {
       return;
     }
     this.pick.emit();
+  }
+
+  onSelectAll(event: MouseEvent): void {
+    const el = event.currentTarget;
+    if (!(el instanceof HTMLElement)) {
+      return;
+    }
+    const selection = window.getSelection();
+    if (!selection) {
+      return;
+    }
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    selection.removeAllRanges();
+    selection.addRange(range);
   }
 
   onRemove(event: Event): void {

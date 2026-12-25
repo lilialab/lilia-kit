@@ -23,7 +23,9 @@ pub fn apply_from_settings<R: Runtime>(
     state.set_clipboard_enabled(settings.enabled);
     let history = app.state::<ClipboardHistory>();
     history.set_max_entries(settings.max_entries);
-    if !settings.enabled {
+    if settings.enabled {
+        panel::prewarm(app)?;
+    } else {
         panel::hide(app)?;
     }
     Ok(())

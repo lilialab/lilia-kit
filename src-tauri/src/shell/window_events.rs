@@ -6,7 +6,7 @@ use super::window_labels::{CLIPBOARD, MAIN, MONITOR};
 use crate::settings::on_os_theme_changed;
 use crate::tools::{self, ToolsState};
 
-/// 主窗关进托盘、监视窗销毁回写、面板失焦收起、主窗主题变化重推 env。
+/// 主窗关进托盘、监视窗销毁回写、主窗主题变化重推 env。
 pub fn on_window_event(window: &Window, event: &WindowEvent) {
     match event {
         WindowEvent::CloseRequested { api, .. } => {
@@ -16,11 +16,6 @@ pub fn on_window_event(window: &Window, event: &WindowEvent) {
                 let _ = window.hide();
             } else if window.label() == CLIPBOARD {
                 api.prevent_close();
-                let _ = window.hide();
-            }
-        }
-        WindowEvent::Focused(false) => {
-            if window.label() == CLIPBOARD {
                 let _ = window.hide();
             }
         }

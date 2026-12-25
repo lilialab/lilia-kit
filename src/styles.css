@@ -21,16 +21,8 @@
   }
 }
 
-/* 监视浮窗 / 剪贴板面板：圆角与 window_chrome radius 对齐 */
-.monitor-shell,
-.clipboard-shell {
-  border-radius: 4px;
-}
-
+/* 监视浮窗：圆角与 window_chrome radius 对齐 */
 .monitor-shell {
+  border-radius: 4px;
   background: color-mix(in srgb, var(--app-bg) 80%, transparent);
-}
-
-.clipboard-shell {
-  background: color-mix(in srgb, var(--app-bg) 95%, transparent);
 }

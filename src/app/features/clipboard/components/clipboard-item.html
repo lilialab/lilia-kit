@@ -1,34 +1,30 @@
-<div
-  [attr.data-entry-id]="entry().id"
-  class="group relative rounded-md transition-colors hover:bg-(--app-surface)"
->
+<div class="group relative transition-colors hover:bg-(--app-surface)/30">
   <div
     #entryBox
     role="button"
     tabindex="0"
-    class="block w-full overflow-hidden rounded-md px-3 py-2.5 pr-7 text-left text-xs leading-relaxed"
-    [class.cursor-pointer]="!expanded()"
+    class="block w-full overflow-hidden rounded-md px-3 py-2.5 text-left text-xs leading-relaxed"
     (click)="onPick()"
     (keydown.enter)="onPick()"
   >
+    <div class="mb-1 flex h-4 items-center">
+      <span class="text-[0.65rem] text-(--app-muted)/80 tabular-nums">{{ time() }}</span>
+    </div>
     @if (expanded()) {
       <div
-        data-entry-text
-        class="max-h-72 cursor-text overflow-y-auto whitespace-pre-wrap wrap-break-word select-text"
+        class="cursor-text whitespace-pre-wrap wrap-break-word select-text"
+        (dblclick)="onSelectAll($event)"
       >{{ entry().text }}</div>
     } @else {
       <div class="line-clamp-2 whitespace-pre-wrap wrap-break-word">{{ entry().text }}</div>
     }
   </div>
-  <span
-    class="pointer-events-none absolute top-2 right-2 text-[0.65rem] text-(--app-muted) tabular-nums transition-opacity group-focus-within:opacity-0 group-hover:opacity-0"
-  >{{ time() }}</span>
   <button
     type="button"
-    class="absolute top-2 right-2 rounded p-0.5 text-(--app-muted) opacity-0 hover:bg-(--app-surface-hover) hover:text-(--app-danger) focus:opacity-100 group-hover:opacity-100"
+    class="absolute top-2.5 right-2 cursor-pointer rounded p-0.5 text-(--app-muted) opacity-0 hover:bg-(--app-surface-hover) hover:text-(--app-danger) focus:opacity-100 group-hover:opacity-100"
     [attr.aria-label]="'clipboardPanel.deleteAria' | transloco"
     (click)="onRemove($event)"
   >
-    <svg lucideX [size]="12" [strokeWidth]="2"></svg>
+    <svg lucideTrash [size]="12" [strokeWidth]="2"></svg>
   </button>
 </div>
