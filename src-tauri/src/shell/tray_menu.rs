@@ -12,6 +12,7 @@ use crate::settings::model::AppLocale;
 use crate::tools;
 
 const MENU_MONITOR_MINI: &str = "monitor-mini";
+const MENU_CLIPBOARD_PANEL: &str = "clipboard-panel";
 const MENU_SETTINGS: &str = "settings";
 const MENU_QUIT: &str = "quit";
 
@@ -46,9 +47,9 @@ pub fn build<R: Runtime>(
     state: &TrayMenuState,
 ) -> tauri::Result<Menu<R>> {
     let mini = session::read(app).monitor.mini;
-    let (monitor_mini_label, settings_label, quit_label) = match locale {
-        AppLocale::Zh => ("监视器 · 迷你", "设置", "退出"),
-        AppLocale::En => ("Monitor · Mini", "Settings", "Quit"),
+    let (monitor_mini_label, clipboard_panel_label, settings_label, quit_label) = match locale {
+        AppLocale::Zh => ("监视器 · 迷你", "剪贴板历史", "设置", "退出"),
+        AppLocale::En => ("Monitor · Mini", "Clipboard History", "Settings", "Quit"),
     };
     let monitor_mini = CheckMenuItem::with_id(
         app,
@@ -59,6 +60,8 @@ pub fn build<R: Runtime>(
         None::<&str>,
     )?;
     let sep = PredefinedMenuItem::separator(app)?;
+    let clipboard_panel =
+        MenuItem::with_id(app, MENU_CLIPBOARD_PANEL, clipboard_panel_label, true, None::<&str>)?;
     let settings = MenuItem::with_id(app, MENU_SETTINGS, settings_label, true, None::<&str>)?;
     let quit = MenuItem::with_id(app, MENU_QUIT, quit_label, true, None::<&str>)?;
 
@@ -68,13 +71,22 @@ pub fn build<R: Runtime>(
         });
     }
 
-    Menu::with_items(app, &[&monitor_mini, &sep, &settings, &quit])
+    Menu::with_items(
+        app,
+        &[
+            &monitor_mini,
+            &clipboard_panel,
+            &sep,
+            &settings,
+            &quit,
+        ],
+    )
 }
 
 /// 迷你态变化后，更新勾选。
 pub fn refresh_checked(state: &TrayMenuState, mini: bool) {
     let Ok(guard) = state.0.lock() else {
-        return;
+        return
     };
     let Some(items) = guard.as_ref() else {
         return;
@@ -86,6 +98,7 @@ pub fn refresh_checked(state: &TrayMenuState, mini: bool) {
 pub fn on_event<R: Runtime>(app: &AppHandle<R>, id: &str) {
     match id {
         MENU_MONITOR_MINI => tools::monitor::toggle_mini(app),
+        MENU_CLIPBOARD_PANEL => tools::clipboard::toggle_panel(app),
         MENU_SETTINGS => super::tray::show_main_window(app),
         MENU_QUIT => app.exit(0),
         _ => {}
