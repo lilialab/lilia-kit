@@ -14,7 +14,7 @@ describe('HOTKEY_PRESETS', () => {
     assert.ok(HOTKEY_PRESETS.every((accel) => accel.length > 0));
   });
 
-  it('clipboard presets include default Ctrl+Alt+C and no empty accel', () => {
+  it('clipboard presets include Ctrl+Alt+C and no empty accel', () => {
     assert.ok(CLIPBOARD_HOTKEY_PRESETS.includes('Control+Alt+C'));
     assert.ok(CLIPBOARD_HOTKEY_PRESETS.every((accel) => accel.length > 0));
   });

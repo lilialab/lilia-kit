@@ -92,7 +92,7 @@ mod tests {
             parse_settings_json(r#"{"monitor":{"pinned":false}}"#).expect("parse");
         assert!(!partial.monitor.pinned);
         assert!(partial.monitor.enabled);
-        assert_eq!(partial.monitor.mode_hotkey, "Control+Alt+M");
+        assert_eq!(partial.monitor.mode_hotkey, "");
     }
 
     #[test]
@@ -100,7 +100,7 @@ mod tests {
         let partial = parse_settings_json(r#"{"monitor":{}}"#).expect("parse");
         assert!(partial.monitor.pinned);
         assert!(partial.monitor.enabled);
-        assert_eq!(partial.monitor.mode_hotkey, "Control+Alt+M");
+        assert_eq!(partial.monitor.mode_hotkey, "");
     }
 
     #[test]
@@ -116,7 +116,7 @@ mod tests {
             parse_settings_json(r#"{"monitor":{"visibilityHotkey":""}}"#).expect("parse");
         assert!(partial.monitor.enabled);
         assert!(partial.monitor.pinned);
-        assert_eq!(partial.monitor.mode_hotkey, "Control+Alt+M");
+        assert_eq!(partial.monitor.mode_hotkey, "");
     }
 
     #[test]
@@ -132,9 +132,9 @@ mod tests {
         assert!(!defaults.general.launch_at_login);
         assert!(defaults.monitor.enabled);
         assert!(defaults.monitor.pinned);
-        assert_eq!(defaults.monitor.mode_hotkey, "Control+Alt+M");
+        assert_eq!(defaults.monitor.mode_hotkey, "");
         assert!(defaults.clipboard.enabled);
-        assert_eq!(defaults.clipboard.panel_hotkey, "Control+Alt+C");
+        assert_eq!(defaults.clipboard.panel_hotkey, "");
         assert_eq!(defaults.clipboard.max_entries, 200);
     }
 
@@ -143,7 +143,7 @@ mod tests {
         let partial =
             parse_settings_json(r#"{"clipboard":{"enabled":false}}"#).expect("parse");
         assert!(!partial.clipboard.enabled);
-        assert_eq!(partial.clipboard.panel_hotkey, "Control+Alt+C");
+        assert_eq!(partial.clipboard.panel_hotkey, "");
         assert_eq!(partial.clipboard.max_entries, 200);
         assert!(partial.monitor.enabled);
     }

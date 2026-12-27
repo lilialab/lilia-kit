@@ -7,11 +7,11 @@
   "monitor": {
     "enabled": true,
     "pinned": true,
-    "modeHotkey": "Control+Alt+M"
+    "modeHotkey": ""
   },
   "clipboard": {
     "enabled": true,
-    "panelHotkey": "Control+Alt+C",
+    "panelHotkey": "",
     "maxEntries": 200
   }
 }
