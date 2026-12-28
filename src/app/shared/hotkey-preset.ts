@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output } f
 import { FormsModule } from '@angular/forms';
 import { TranslocoPipe } from '@jsverse/transloco';
 
-import { AppEnv } from '@/app/app-env';
+import { AppEnvStore } from '@/app/app-env.store';
 
 import { formatAccelDisplay, HOTKEY_PRESETS } from './hotkey-format';
 
@@ -15,7 +15,7 @@ import { formatAccelDisplay, HOTKEY_PRESETS } from './hotkey-format';
   host: { class: 'block' },
 })
 export class HotkeyPreset {
-  private readonly env = inject(AppEnv);
+  private readonly env = inject(AppEnvStore);
 
   /** 当前 accel；空 = 未绑定 */
   readonly value = input('');

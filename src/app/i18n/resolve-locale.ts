@@ -1,4 +1,4 @@
-/** 语言偏好 → 已解析 locale（纯函数，供 AppEnv 与单测）。 */
+/** 语言偏好 → 已解析 locale（纯函数，供 AppEnvStore 与单测）。 */
 
 import { AppLocale, type LocalePreference } from '@/app/types/appSettings';
 

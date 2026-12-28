@@ -7,6 +7,7 @@
   "main.restore": "Reset",
   "main.save": "Save",
   "main.loading": "Loading…",
+  "main.version": "Version {{version}}",
   "general.blurb": "Launch at login, language, and appearance",
   "general.launchAtLogin": "Launch at login",
   "general.launchAtLoginHint": "Start hidden in the tray after sign-in",

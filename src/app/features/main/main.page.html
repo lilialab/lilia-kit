@@ -56,6 +56,11 @@
     </div>
 
     <footer class="flex shrink-0 items-center justify-end gap-3 border-t border-(--app-border) px-5 py-3">
+      @if (appEnv.version(); as version) {
+        <span class="mr-auto text-[0.7rem] text-(--app-muted)/70 tabular-nums">
+          {{ 'main.version' | transloco: { version } }}
+        </span>
+      }
       <button
         type="button"
         class="rounded border border-(--app-border) bg-(--app-surface) px-3 py-1.5 text-sm text-(--app-muted) enabled:hover:bg-(--app-surface-hover) enabled:hover:text-(--app-fg) disabled:cursor-not-allowed disabled:opacity-50"

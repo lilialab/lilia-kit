@@ -24,7 +24,7 @@
 /* 监视浮窗：圆角与 window_chrome radius 对齐 */
 .monitor-shell {
   border-radius: 4px;
-  background: color-mix(in srgb, var(--app-bg) 80%, transparent);
+  background: color-mix(in srgb, var(--app-bg) 90%, transparent);
 }
 
 :root[data-platform='mac'] .monitor-shell {

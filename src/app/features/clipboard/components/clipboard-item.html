@@ -10,14 +10,11 @@
     <div class="mb-1 flex h-4 items-center">
       <span class="text-[0.65rem] text-(--app-muted)/80 tabular-nums">{{ time() }}</span>
     </div>
-    @if (expanded()) {
-      <div
-        class="cursor-text whitespace-pre-wrap wrap-break-word select-text"
-        (dblclick)="onSelectAll($event)"
-      >{{ entry().text }}</div>
-    } @else {
-      <div class="line-clamp-2 whitespace-pre-wrap wrap-break-word">{{ entry().text }}</div>
-    }
+    <div
+      class="cursor-text whitespace-pre-wrap wrap-break-word select-text"
+      [class.line-clamp-2]="!expanded()"
+      (dblclick)="onSelectAll($event)"
+    >{{ entry().text }}</div>
   </div>
   <button
     type="button"

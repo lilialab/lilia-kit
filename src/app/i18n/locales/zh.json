@@ -7,6 +7,7 @@
   "main.restore": "还原",
   "main.save": "保存",
   "main.loading": "加载中…",
+  "main.version": "版本 {{version}}",
   "general.blurb": "开机启动、语言与外观",
   "general.launchAtLogin": "开机启动",
   "general.launchAtLoginHint": "登录后静默进托盘，不弹出设置窗",

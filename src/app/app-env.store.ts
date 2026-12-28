@@ -3,58 +3,67 @@ import { TranslocoService } from '@jsverse/transloco';
 import { patchState, signalStore, withHooks, withMethods, withState } from '@ngrx/signals';
 
 import { resolveLocale } from './i18n/resolve-locale';
+import { getAppVersion } from './lib/tauri/app';
 import { getResolvedAppEnv, onAppEnvChanged, type ResolvedAppEnv } from './lib/tauri/env';
 import {
   AppLocale,
-  type AppLocale as AppLocaleId,
   AppPlatform,
   type AppPlatform as AppPlatformId,
   AppTheme,
-  type AppThemeName,
 } from './types/appSettings';
 
 const platform: AppPlatformId = /Mac/i.test(navigator.userAgent)
   ? AppPlatform.Mac
   : AppPlatform.Win;
 
-/** 壳层环境：平台、resolved 主题 / 语言（权威在 Rust `app-env-changed`）。 */
-export const AppEnv = signalStore(
+/** 壳层环境：平台、版本；主题 / 语言直接投影到 DOM 与 Transloco（权威在 Rust `app-env-changed`）。 */
+export const AppEnvStore = signalStore(
   { providedIn: 'root' },
-  withState<{ platform: AppPlatformId; theme: AppThemeName; locale: AppLocaleId }>({
+  withState<{
+    platform: AppPlatformId;
+    version: string | null;
+  }>({
     platform,
-    theme: AppTheme.Mocha,
-    // 启动瞬间兜底；随后以 getResolvedAppEnv / 事件为准
-    locale: resolveLocale('system', navigator.language),
+    version: null,
   }),
   withMethods((store) => {
     const transloco = inject(TranslocoService);
 
-    const applyPlatform = (platform: AppPlatformId): void => {
-      patchState(store, { platform });
-      document.documentElement.dataset['platform'] = platform;
-    };
-
-    const applyLocale = (locale: AppLocaleId): void => {
-      patchState(store, { locale });
+    const applyLocale = (locale: ResolvedAppEnv['locale']): void => {
       transloco.setActiveLang(locale);
       document.documentElement.lang = locale === AppLocale.Zh ? 'zh-CN' : 'en';
       document.documentElement.dataset['locale'] = locale;
     };
 
-    const applyTheme = (theme: AppThemeName): void => {
-      patchState(store, { theme });
+    const applyTheme = (theme: ResolvedAppEnv['theme']): void => {
       document.documentElement.dataset['theme'] = theme;
     };
 
     return {
-      applyPlatform,
-      applyTheme,
-      applyLocale,
+      applyPlatform(platform: AppPlatformId): void {
+        patchState(store, { platform });
+        document.documentElement.dataset['platform'] = platform;
+      },
 
-      /** 应用 Rust 推送的 resolved 快照 */
+      /** 应用壳层 resolved 快照：主题 / 语言投影到 DOM 与 Transloco */
       applyResolved(env: ResolvedAppEnv): void {
         applyTheme(env.theme);
         applyLocale(env.locale);
+      },
+
+      /** 读取应用版本号；已读或失败时不重复请求 */
+      async loadVersion(): Promise<string | null> {
+        const loaded = store.version();
+        if (loaded !== null) {
+          return loaded;
+        }
+        try {
+          const version = await getAppVersion();
+          patchState(store, { version });
+          return version;
+        } catch {
+          return null;
+        }
       },
     };
   }),
@@ -62,8 +71,10 @@ export const AppEnv = signalStore(
     onInit(store) {
       const destroyRef = inject(DestroyRef);
       store.applyPlatform(store.platform());
-      store.applyTheme(store.theme());
-      store.applyLocale(store.locale());
+      store.applyResolved({
+        theme: AppTheme.Mocha,
+        locale: resolveLocale('system', navigator.language),
+      });
 
       async function syncFromRust(): Promise<void> {
         void getResolvedAppEnv().then((env) => store.applyResolved(env));
@@ -72,6 +83,7 @@ export const AppEnv = signalStore(
       }
 
       void syncFromRust();
+      void store.loadVersion();
     },
   }),
 );
