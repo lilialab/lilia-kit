@@ -26,3 +26,7 @@
   border-radius: 4px;
   background: color-mix(in srgb, var(--app-bg) 80%, transparent);
 }
+
+:root[data-platform='mac'] .monitor-shell {
+  background: color-mix(in srgb, var(--app-bg) 60%, transparent);
+}

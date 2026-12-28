@@ -73,7 +73,7 @@ pub(super) fn open<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
     .resizable(false)
     .maximizable(false)
     .minimizable(false)
-    .focusable(false)
+    .focusable(true)
     .focused(false)
     .decorations(false)
     .transparent(true)
