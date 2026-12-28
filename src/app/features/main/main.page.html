@@ -55,12 +55,43 @@
       </section>
     </div>
 
-    <footer class="flex shrink-0 items-center justify-end gap-3 border-t border-(--app-border) px-5 py-3">
-      @if (appEnv.version(); as version) {
-        <span class="mr-auto text-[0.7rem] text-(--app-muted)/70 tabular-nums">
-          {{ 'main.version' | transloco: { version } }}
-        </span>
-      }
+    <footer class="flex shrink-0 items-center gap-3 border-t border-(--app-border) px-5 py-3">
+      <div class="mr-auto flex min-w-0 items-center gap-2 text-[0.7rem] tabular-nums">
+        @if (appEnv.version(); as version) {
+          <span class="shrink-0 text-(--app-muted)/70">
+            {{ 'main.version' | transloco: { version } }}
+          </span>
+        }
+        @if (appUpdate.available(); as update) {
+          <button
+            type="button"
+            class="shrink-0 cursor-pointer rounded px-1 py-0.5 font-medium text-(--app-link) hover:underline"
+            (click)="appUpdate.openAvailableUpdate()"
+          >
+            {{ 'main.updateAvailable' | transloco: { version: update.latestVersion } }}
+          </button>
+        } @else {
+          <button
+            type="button"
+            class="shrink-0 cursor-pointer rounded px-1 py-0.5 text-(--app-muted)/70 enabled:hover:text-(--app-fg) disabled:cursor-not-allowed disabled:opacity-50"
+            [disabled]="appUpdate.checking()"
+            (click)="appUpdate.checkForUpdates()"
+          >
+            {{ (appUpdate.checking() ? 'main.checkingUpdate' : 'main.checkUpdate') | transloco }}
+          </button>
+        }
+        @if (appUpdate.notice(); as notice) {
+          @if (notice.status === 'up-to-date') {
+            <span class="truncate text-(--app-muted)/70">
+              {{ 'main.updateUpToDate' | transloco: { version: notice.version } }}
+            </span>
+          } @else {
+            <span class="truncate text-(--app-danger)" [attr.title]="notice.reason">
+              {{ 'main.updateCheckFailed' | transloco }}
+            </span>
+          }
+        }
+      </div>
       <button
         type="button"
         class="rounded border border-(--app-border) bg-(--app-surface) px-3 py-1.5 text-sm text-(--app-muted) enabled:hover:bg-(--app-surface-hover) enabled:hover:text-(--app-fg) disabled:cursor-not-allowed disabled:opacity-50"
